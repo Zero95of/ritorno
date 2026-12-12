@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ritorno demo</title>
+<meta name="claude:search" content="Demo cliccabile di una web app di fidelizzazione per ristoranti, con dati di esempio di un sushi. Il cliente si registra dal QR del tavolo e riceve una tessera a timbri; il ristoratore vede clienti, schede, segmenti, email automatiche e tasso di ritorno in un pannello. Simile a un CRM per ristoranti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#151a26,#eef0f5);--mut:light-dark(#5d6474,#9aa1b2);
+--line:light-dark(#e3e6ec,#262c3a);--card:light-dark(#f6f7f9,#171b27);
+--ind:#1d2748;--ind2:light-dark(#1d2748,#2b3866);--acc:#ef5f45;--acc2:light-dark(#fde6e1,#3a211d);--ok:light-dark(#1f7a55,#5fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4vw,44px);font-weight:800}h2{font-size:24px;font-weight:800}h3{font-size:17px;font-weight:700}
+a{color:inherit}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--ind2);color:#fff;font-weight:600}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.acc{background:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);width:100%}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--acc);flex:none;margin-top:2px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.scroll{overflow-x:auto}
+header.top{background:var(--ind);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 0}
+.logo{font:800 22px "Plus Jakarta Sans",sans-serif;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:50%;background:var(--acc);display:inline-block;box-shadow:inset -7px -7px 0 #c9452f}
+.sw{margin-inline-start:auto;display:flex;gap:6px;background:#ffffff1a;border-radius:12px;padding:4px}
+.sw a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:9px;font-weight:600;font-size:15px}
+.sw a.on{background:#fff;color:var(--ind)}
+.note{font-size:13px;color:var(--mut)}
+.top .note{color:#c7cde0;padding-bottom:12px;margin:0}
+/* customer view */
+.cust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:40px 0}
+.phone{justify-self:center;width:min(100%,380px);border:12px solid #0e1324;border-radius:44px;background:var(--bg);overflow:hidden;box-shadow:0 30px 60px -30px #1d274880}
+.ph-h{background:var(--acc);color:#fff;padding:26px 22px 22px}
+.ph-h h2{font-size:26px}.ph-h p{margin:6px 0 0;opacity:.95}
+.ph-b{padding:6px 22px 24px}
+.chk{display:flex;gap:10px;font-size:14px;margin:12px 0;font-weight:400}
+.ph-b button{width:100%;margin-top:16px}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0}
+.stamps span{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--mut)}
+.stamps span.f{background:var(--acc);border:0;color:#fff;font-weight:700}
+.coupon{border:2px dashed var(--acc);border-radius:14px;padding:14px;text-align:center;background:var(--acc2)}
+.coupon b{font:800 22px "Plus Jakarta Sans",sans-serif;letter-spacing:1px}
+.steps{display:grid;gap:14px;margin-top:22px}
+.steps div{display:flex;gap:14px;align-items:flex-start}
+.steps b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ind2);color:#fff;display:grid;place-items:center;font-size:15px}
+/* dashboard */
+.dash{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;padding:28px 0 60px}
+nav.side{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px;align-self:start}
+nav.side a{padding:11px 14px;border-radius:10px;text-decoration:none;font-weight:600;color:var(--mut)}
+nav.side a.on{background:var(--card);color:var(--ink);box-shadow:inset 3px 0 0 var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.kpi{background:var(--card);border-radius:14px;padding:16px}
+.kpi b{display:block;font:800 32px "Plus Jakarta Sans",sans-serif}
+.kpi span{font-size:14px;color:var(--mut)}
+.kpi.hi{background:var(--ind2);color:#fff}.kpi.hi span{color:#c7cde0}
+.panel{background:var(--card);border-radius:14px;padding:18px;margin-top:16px}
+.bars{display:grid;gap:8px;margin-top:12px}
+.br{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}
+.br .t{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--bg)}
+.br .n{background:var(--ind2)}.br .r{background:var(--acc)}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--card)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--acc2);color:light-dark(#a8361f,#ffb3a3);margin:1px}
+.tag.g{background:light-dark(#e3f3ec,#163126);color:var(--ok)}
+.tag.m{background:var(--line);color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 180px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:16px}
+.seg{text-decoration:none;background:var(--card);border-radius:14px;padding:16px;text-align:start;color:var(--ink);display:block;width:100%;min-height:0;font-weight:400}
+.seg b{font:800 30px "Plus Jakarta Sans",sans-serif;display:block;margin:6px 0}
+.seg p{margin:0;font-size:14px;color:var(--mut)}
+.auto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.mail{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mail .mh{padding:10px 14px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}
+.mail .mb{padding:16px}
+.mail .mb h3{color:var(--acc);margin-bottom:8px}
+.tg{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;margin:0}
+.stat{display:flex;gap:22px;flex-wrap:wrap;margin:12px 0}
+.stat div b{display:block;font:800 22px "Plus Jakarta Sans",sans-serif}
+.stat div span{font-size:13px;color:var(--mut)}
+.toast{position:fixed;inset-block-end:20px;inset-inline:0;margin:auto;width:fit-content;max-width:90vw;background:var(--ind);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.tl{display:grid;gap:6px;margin-top:8px;font-size:14px}
+.tl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.back{background:none;color:var(--mut);padding:0;min-height:36px}
+.hd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:860px){.cust,.auto{grid-template-columns:minmax(0,1fr)}.dash{grid-template-columns:minmax(0,1fr)}nav.side{flex-direction:row;overflow-x:auto;position:static}nav.side a{flex:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="logo"><i></i>Ritorno</div>
+      <div class="sw">
+        <a href="#cliente" id="sw-c">Vista cliente (QR)</a>
+        <a href="#panoramica" id="sw-p">Pannello ristoratore</a>
+      </div>
+    </div>
+    <p class="note">Demo con dati di esempio di un sushi immaginario, "Sushi Hana". Niente viene inviato davvero: le modifiche restano solo in questo browser. <a href="#" id="reset">Reimposta demo</a></p>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ---------- utilities ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=86400000;
+const today=new Date();today.setHours(12,0,0,0);
+const dOff=n=>new Date(today.getTime()-n*DAY);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const ago=s=>Math.round((today-parse(s))/DAY);
+const fmtD=s=>parse(s).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const app=document.getElementById('app');
+const toastEl=document.getElementById('toast');
+let tt;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)};
+
+// ---------- sample data ----------
+const KEY='ritorno-demo-v1';
+const STAMPS=10;
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
+function makeData(){
+  const r=rng(42);
+  const fn=['Giulia','Marco','Sara','Luca','Chiara','Matteo','Francesca','Andrea','Elena','Davide','Martina','Alessandro','Valentina','Simone','Federica','Lorenzo','Alice','Stefano','Giorgia','Paolo','Anna','Riccardo','Silvia','Tommaso','Laura','Gabriele','Elisa','Nicola','Ilaria','Fabio','Beatrice','Emanuele','Camilla','Daniele','Sofia','Pietro'];
+  const ln=['Rossi','Bianchi','Romano','Colombo','Ricci','Marino','Greco','Bruno','Gallo','Conti','De Luca','Costa','Giordano','Mancini','Rizzo','Lombardi','Moretti','Barbieri','Fontana','Santoro','Mariani','Rinaldi','Caruso','Ferrara','Galli','Martini','Leone','Longo','Gentile','Martinelli'];
+  const cs=[];
+  for(let i=0;i<180;i++){
+    const f=fn[Math.floor(r()*fn.length)],l=ln[Math.floor(r()*ln.length)];
+    const first=Math.floor(r()*170)+1;
+    const type=r();
+    let freq=type<.35?0:type<.65?50:type<.88?25:12; // days between visits, 0 = only one visit
+    const visits=[];let d=first;
+    while(d>=0&&visits.length<20){
+      const ppl=2+Math.floor(r()*4);
+      visits.push({d:iso(dOff(d)),s:Math.round(ppl*(26+r()*8))});
+      if(!freq)break;
+      d-=Math.max(5,Math.round(freq*(.6+r()*.8)));
+      if(r()<.12)break;
+    }
+    const bm=Math.floor(r()*12),bd=1+Math.floor(r()*28);
+    const mk=r()<.72,pr=mk&&r()<.85;
+    cs.push({id:'c'+i,n:`${f} ${l}`,ph:`+39 3${Math.floor(r()*9)+1}${String(Math.floor(r()*1e8)).padStart(8,'0')}`,
+      em:`${f}.${l}`.toLowerCase().replace(/ /g,'')+'@esempio.it',bd:r()<.8?`2000-${String(bm+1).padStart(2,'0')}-${String(bd).padStart(2,'0')}`:'',
+      mk,pr,cd:visits[0].d,v:visits,src:'QR tavolo',mails:[]});
+  }
+  // mark some returns triggered by email
+  for(const c of cs){
+    if(c.mk&&c.v.length>2&&r()<.35){const v=c.v[c.v.length-1];c.mails.push({t:'Ci manchi',d:iso(new Date(parse(v.d).getTime()-4*DAY)),ret:true})}
+  }
+  return{cs,auto:{welcome:true,miss:true,bday:true},reward:'un dolce in omaggio'};
+}
+let db;
+function load(){try{const s=localStorage.getItem(KEY);if(s){db=JSON.parse(s);return}}catch(e){}db=makeData()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+load();
+
+// ---------- derived ----------
+const last=c=>c.v[c.v.length-1].d;
+const total=c=>c.v.reduce((a,v)=>a+v.s,0);
+const stamps=c=>c.v.length%STAMPS;
+const visits60=c=>c.v.filter(v=>ago(v.d)<=60).length;
+const SEGS=[
+ {k:'nuovi',n:'Nuovi',d:'Prima visita negli ultimi 30 giorni',f:c=>ago(c.v[0].d)<=30},
+ {k:'abituali',n:'Abituali',d:'3 o più visite negli ultimi 60 giorni',f:c=>visits60(c)>=3},
+ {k:'rischio',n:'A rischio',d:'Più visite in passato, ma niente da 45 a 120 giorni',f:c=>c.v.length>=2&&ago(last(c))>=45&&ago(last(c))<=120},
+ {k:'persi',n:'Persi',d:'Nessuna visita da più di 120 giorni',f:c=>ago(last(c))>120},
+ {k:'compleanno',n:'Compleanno questo mese',d:'Da fare gli auguri con un regalo',f:c=>c.bd&&parse(c.bd).getMonth()===today.getMonth()},
+ {k:'top',n:'Chi spende di più',d:'Il 10% di clienti con la spesa totale più alta',f:c=>total(c)>=topCut()}
+];
+function topCut(){const t=db.cs.map(total).sort((a,b)=>b-a);return t[Math.max(0,Math.floor(t.length*.1)-1)]||0}
+function returnRate(){
+  // customers whose first visit was 60-180 days ago: share who came back within 60 days
+  const base=db.cs.filter(c=>{const a=ago(c.v[0].d);return a>=60});
+  const back=base.filter(c=>c.v.length>1&&(parse(c.v[1].d)-parse(c.v[0].d))/DAY<=60);
+  return base.length?Math.round(back.length/base.length*100):0;
+}
+
+// ---------- views ----------
+function sw(view){document.getElementById('sw-c').classList.toggle('on',view==='c');document.getElementById('sw-p').classList.toggle('on',view==='p')}
+
+let cstate={step:1,id:null};
+function viewCustomer(){
+  sw('c');
+  let ph;
+  if(cstate.step===1){
+    ph=`<div class="ph-h"><h2>Benvenuto da Sushi Hana</h2><p>Registrati in 30 secondi: oggi ricevi ${esc(db.reward)}.</p></div>
+    <form class="ph-b" id="f">
+      <label for="fn">Nome</label><input id="fn" required autocomplete="given-name">
+      <label for="fp">Cellulare o email</label><input id="fp" required>
+      <label for="fb">Compleanno (facoltativo)</label><input id="fb" type="date">
+      <label class="chk"><input type="checkbox" id="fm"><span>Voglio ricevere offerte e novità da Sushi Hana via email</span></label>
+      <label class="chk"><input type="checkbox" id="fr"><span>Accetto che Sushi Hana usi le mie visite per propormi offerte su misura</span></label>
+      <p class="note">I consensi sono facoltativi: il dolce e la tessera timbri valgono comunque. <a href="#" id="inf">Informativa privacy</a></p>
+      <p class="note" id="infx" hidden>Titolare: Sushi Hana. Dati usati per tessera fedeltà e, solo con consenso, offerte (conservati 24 mesi) e analisi delle visite (12 mesi). Puoi chiedere copia o cancellazione in ogni momento.</p>
+      <button class="acc" type="submit">Registrati e ricevi il regalo</button>
+    </form>`;
+  }else{
+    const c=db.cs.find(x=>x.id===cstate.id);const s=stamps(c)||(c.v.length?STAMPS:0);
+    ph=`<div class="ph-h"><h2>Ciao ${esc(c.n.split(' ')[0])}!</h2><p>Sei registrato. Mostra questa schermata al cameriere.</p></div>
+    <div class="ph-b">
+      <div class="coupon" style="margin-top:16px"><span class="note">Il tuo regalo di oggi</span><br><b>${esc(db.reward.toUpperCase())}</b><br><span class="note">Codice ${esc(c.id.toUpperCase())}</span></div>
+      <h3 style="margin-top:18px">La tua tessera: ${s} ${s===1?"timbro":"timbri"} su ${STAMPS}</h3>
+      <div class="stamps">${Array.from({length:STAMPS},(_,i)=>`<span class="${i<s?'f':''}">${i<s?'✓':i+1}</span>`).join('')}</div>
+      <p class="note">Al decimo timbro: una cena omaggio per una persona.</p>
+      <button class="sec" id="again">Nuova registrazione</button>
+    </div>`;
+  }
+  app.innerHTML=`<section class="cust">
+    <div class="phone">${ph}</div>
+    <div>
+      <h1>Così il cliente si registra al tavolo</h1>
+      <p>Sul tavolo (o sul tablet degli ordini) c'è un QR. Il cliente lo inquadra con il telefono e si apre questa pagina: nessuna app da scaricare.</p>
+      <div class="steps">
+        <div><b>1</b><span>Lascia nome e contatto e sceglie i consensi, che non sono mai già spuntati.</span></div>
+        <div><b>2</b><span>Riceve subito il regalo di benvenuto e la tessera a timbri.</span></div>
+        <div><b>3</b><span>Nel pannello del ristoratore compare la sua scheda, con la data e il registro dei consensi.</span></div>
+      </div>
+      <p style="margin-top:22px"><a href="#clienti">Apri il pannello e guarda la lista clienti</a></p>
+    </div></section>`;
+  if(cstate.step===1){
+    document.getElementById('inf').onclick=e=>{e.preventDefault();const x=document.getElementById('infx');x.hidden=!x.hidden};
+    document.getElementById('f').onsubmit=e=>{
+      e.preventDefault();
+      const n=document.getElementById('fn').value.trim(),p=document.getElementById('fp').value.trim();
+      if(!n||!p)return;
+      const id='c'+Date.now().toString(36);
+      const isMail=p.includes('@');
+      const c={id,n,ph:isMail?'':p,em:isMail?p:'',bd:document.getElementById('fb').value,mk:document.getElementById('fm').checked,pr:document.getElementById('fr').checked,
+        cd:iso(today),v:[{d:iso(today),s:0}],src:'QR tavolo',mails:[],log:new Date().toLocaleString('it-IT')};
+      if(c.mk&&db.auto.welcome)c.mails.push({t:'Grazie della visita',d:iso(today),ret:false});
+      db.cs.unshift(c);save();cstate={step:2,id};viewCustomer();toast('Cliente registrato: ora è nel pannello');
+    };
+  }else document.getElementById('again').onclick=()=>{cstate={step:1,id:null};viewCustomer()};
+}
+
+const NAV=[['panoramica','Panoramica'],['clienti','Clienti'],['segmenti','Segmenti'],['automazioni','Email automatiche'],['fedelta','Fedeltà']];
+function shell(active,inner){
+  sw('p');
+  app.innerHTML=`<div class="dash"><nav class="side" aria-label="Pannello">${NAV.map(([k,l])=>`<a href="#${k}" class="${k===active?'on':''}">${l}</a>`).join('')}</nav><section>${inner}</section></div>`;
+}
+
+function viewOverview(){
+  const cs=db.cs;
+  const vm=cs.reduce((a,c)=>a+c.v.filter(v=>ago(v.d)<30).length,0);
+  const mailRet=cs.filter(c=>c.mails.some(m=>m.ret)).length;
+  const rr=returnRate();
+  // weekly bars, last 8 weeks
+  const weeks=[];
+  for(let w=7;w>=0;w--){
+    let nw=0,rt=0;
+    for(const c of cs)c.v.forEach((v,i)=>{const a=ago(v.d);if(a>=w*7&&a<w*7+7){i===0?nw++:rt++}});
+    weeks.push({l:w===0?'Questa':`-${w} sett.`,nw,rt});
+  }
+  const mx=Math.max(...weeks.map(w=>w.nw+w.rt),1);
+  shell('panoramica',`
+    <h1>Il ${rr}% dei nuovi clienti torna entro 60 giorni</h1>
+    <p class="note">Sushi Hana, dati di esempio. Il tasso di ritorno è il numero da far crescere.</p>
+    <div class="kpis">
+      <div class="kpi hi"><b>${rr}%</b><span>Tasso di ritorno a 60 giorni</span></div>
+      <div class="kpi"><b>${cs.length}</b><span>Clienti registrati</span></div>
+      <div class="kpi"><b>${vm}</b><span>Visite negli ultimi 30 giorni</span></div>
+      <div class="kpi"><b>${mailRet}</b><span>Tornati dopo un'email</span></div>
+    </div>
+    <div class="panel"><h3>Visite per settimana: clienti nuovi e clienti che tornano</h3>
+      <div class="bars">${weeks.map(w=>`<div class="br"><span>${w.l}</span><div class="t"><div class="n" style="width:${w.nw/mx*100}%"></div><div class="r" style="width:${w.rt/mx*100}%"></div></div><span>${w.nw+w.rt} visite</span></div>`).join('')}</div>
+      <div class="leg"><span><i style="background:var(--ind2)"></i>Prima visita</span><span><i style="background:var(--acc)"></i>Ritorno</span></div>
+    </div>
+    <div class="grid2">${SEGS.slice(1,4).map(s=>`<a class="seg" href="#seg-${s.k}"><span class="note">${s.n}</span><b>${cs.filter(s.f).length}</b><p>${s.d}</p></a>`).join('')}</div>`);
+}
+
+let q='',segF='';
+function viewClients(){
+  const seg=SEGS.find(s=>s.k===segF);
+  let list=db.cs.filter(c=>!seg||seg.f(c));
+  if(q){const k=q.toLowerCase();list=list.filter(c=>(c.n+c.ph+c.em).toLowerCase().includes(k))}
+  list.sort((a,b)=>ago(last(a))-ago(last(b)));
+  shell('clienti',`
+    <div class="hd"><h2>Clienti</h2><span class="note">${list.length} di ${db.cs.length}</span></div>
+    <div class="row" style="margin:14px 0">
+      <div><label for="q">Cerca</label><input id="q" value="${esc(q)}" placeholder="Nome, telefono o email"></div>
+      <div><label for="sg">Segmento</label><select id="sg"><option value="">Tutti i clienti</option>${SEGS.map(s=>`<option value="${s.k}" ${s.k===segF?'selected':''}>${s.n}</option>`).join('')}</select></div>
+    </div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Nome</th><th>Visite</th><th>Ultima visita</th><th>Spesa totale</th><th>Consensi</th></tr></thead>
+    <tbody>${list.slice(0,80).map(c=>`<tr class="cl" data-id="${esc(c.id)}" tabindex="0"><td><b>${esc(c.n)}</b></td><td>${c.v.length}</td><td>${ago(last(c))===0?'Oggi':ago(last(c))+' giorni fa'}</td><td>${eur(total(c))}</td><td>${c.mk?'<span class="tag g">Offerte</span>':'<span class="tag m">No offerte</span>'}${c.pr?'<span class="tag g">Profilo</span>':''}</td></tr>`).join('')}</tbody></table></div>
+    ${list.length>80?'<p class="note">Mostrati i primi 80.</p>':''}`);
+  const qi=document.getElementById('q');
+  qi.oninput=()=>{q=qi.value;const pos=qi.selectionStart;viewClients();const n=document.getElementById('q');n.focus();n.setSelectionRange(pos,pos)};
+  document.getElementById('sg').onchange=e=>{segF=e.target.value;viewClients()};
+  app.querySelectorAll('tr.cl').forEach(tr=>{const go=()=>location.hash='cliente-'+tr.dataset.id;tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+}
+
+function viewCard(id){
+  const c=db.cs.find(x=>x.id===id);
+  if(!c){location.hash='clienti';return}
+  const segs=SEGS.filter(s=>s.f(c));
+  const s=stamps(c);
+  shell('clienti',`
+    <button class="back" id="bk">← Tutti i clienti</button>
+    <div class="hd"><h1>${esc(c.n)}</h1><div>${segs.map(s=>`<span class="tag">${s.n}</span>`).join('')}</div></div>
+    <div class="kpis">
+      <div class="kpi"><b>${c.v.length}</b><span>Visite</span></div>
+      <div class="kpi"><b>${eur(total(c))}</b><span>Spesa totale</span></div>
+      <div class="kpi"><b>${ago(last(c))===0?'Oggi':ago(last(c))+' gg'}</b><span>Ultima visita</span></div>
+      <div class="kpi"><b>${s}/${STAMPS}</b><span>Timbri sulla tessera</span></div>
+    </div>
+    <div class="auto">
+      <div class="panel" style="margin:0"><h3>Registra una visita</h3>
+        <p class="note">Il cameriere inserisce l'importo dello scontrino del tavolo.</p>
+        <div class="row"><div><label for="sp">Spesa (€)</label><input id="sp" type="number" min="0" inputmode="decimal" value="60"></div><div style="flex:0 0 auto"><button id="addv">Aggiungi visita</button></div></div>
+        <h3 style="margin-top:20px">Storico visite</h3>
+        <div class="tl">${c.v.slice().reverse().map(v=>`<div><span>${fmtD(v.d)}</span><span>${v.s?eur(v.s):'Registrazione'}</span></div>`).join('')}</div>
+      </div>
+      <div class="panel" style="margin:0"><h3>Dati e consensi</h3>
+        <div class="tl">
+          <div><span>Telefono</span><span>${esc(c.ph||'Non indicato')}</span></div>
+          <div><span>Email</span><span>${esc(c.em||'Non indicata')}</span></div>
+          <div><span>Compleanno</span><span>${c.bd?parse(c.bd).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'Non indicato'}</span></div>
+          <div><span>Cliente dal</span><span>${fmtD(c.cd)} · ${esc(c.src)}</span></div>
+          <div><span>Offerte via email</span><span>${c.mk?'Sì, consenso del '+fmtD(c.cd):'No'}</span></div>
+          <div><span>Analisi delle visite</span><span>${c.pr?'Sì, consenso del '+fmtD(c.cd):'No'}</span></div>
+        </div>
+        <h3 style="margin-top:20px">Email ricevute</h3>
+        <div class="tl">${c.mails.length?c.mails.map(m=>`<div><span>${esc(m.t)} · ${fmtD(m.d)}</span><span>${m.ret?'<span class="tag g">È tornato</span>':''}</span></div>`).join(''):'<p class="note">Nessuna email.</p>'}</div>
+        <div class="row" style="margin-top:16px"><button class="sec" id="del">Cancella i dati del cliente (richiesta GDPR)</button></div>
+        <p class="note" id="delc" hidden>Confermi? I dati verranno cancellati. <button class="acc" id="del2" style="min-height:36px">Sì, cancella</button></p>
+      </div>
+    </div>`);
+  document.getElementById('bk').onclick=()=>location.hash='clienti';
+  document.getElementById('addv').onclick=()=>{
+    const val=Math.max(0,Math.round(Number(document.getElementById('sp').value)||0));
+    c.v.push({d:iso(today),s:val});
+    const m=c.mails[c.mails.length-1];if(m&&ago(m.d)<=30)m.ret=true;
+    save();viewCard(id);toast(stamps(c)===0?'Visita registrata: tessera completa, cena omaggio!':'Visita registrata e timbro aggiunto');
+  };
+  document.getElementById('del').onclick=()=>{document.getElementById('delc').hidden=false};
+  document.getElementById('del2').onclick=()=>{db.cs=db.cs.filter(x=>x.id!==id);save();location.hash='clienti';toast('Dati del cliente cancellati')};
+}
+
+function viewSegments(){
+  shell('segmenti',`
+    <h2>Segmenti</h2>
+    <p>Gruppi di clienti che si aggiornano da soli ogni giorno. Servono a mandare il messaggio giusto alla persona giusta.</p>
+    <div class="grid2">${SEGS.map(s=>{const l=db.cs.filter(s.f);return`<a class="seg" href="#seg-${s.k}"><span class="note">${s.n}</span><b>${l.length}</b><p>${s.d}</p><p style="margin-top:6px">${l.filter(c=>c.mk).length} con consenso alle offerte</p></a>`}).join('')}</div>`);
+}
+
+const AUTOS=[
+ {k:'welcome',n:'Grazie della visita',w:'Il giorno dopo la prima visita',seg:c=>c.v.length===1&&ago(c.v[0].d)<=1,
+  sub:'Grazie di essere passato da Sushi Hana!',body:n=>`Ciao ${n}, grazie per la visita di ieri. Sulla tua tessera c'è già il primo timbro: al decimo la cena è offerta da noi.`},
+ {k:'miss',n:'Ci manchi',w:'45 giorni senza visite',seg:SEGS[2].f,
+  sub:'Ci manchi! Un regalo per il tuo ritorno',body:n=>`Ciao ${n}, è da un po' che non ci vediamo. Torna entro 14 giorni e ricevi un piatto di gyoza in omaggio, basta mostrare questa email.`},
+ {k:'bday',n:'Buon compleanno',w:'Il mese del compleanno',seg:SEGS[4].f,
+  sub:'Buon compleanno da Sushi Hana',body:n=>`Tanti auguri ${n}! Per festeggiare, questo mese il dolce è offerto da noi per tutto il tavolo.`}
+];
+function viewAutos(){
+  shell('automazioni',`
+    <h2>Email automatiche</h2>
+    <p>Partono da sole, solo verso chi ha dato il consenso alle offerte. Con l'email il costo è quasi zero; SMS e WhatsApp si aggiungono dopo, se servono.</p>
+    ${AUTOS.map(a=>{const tgt=db.cs.filter(c=>a.seg(c));const ok=tgt.filter(c=>c.mk);const sent=db.cs.filter(c=>c.mails.some(m=>m.t===a.n));const ret=sent.filter(c=>c.mails.some(m=>m.t===a.n&&m.ret));
+      return`<div class="panel auto">
+        <div><label class="tg"><input type="checkbox" data-k="${a.k}" ${db.auto[a.k]?'checked':''}>${a.n}</label>
+          <p class="note">Quando: ${a.w}</p>
+          <div class="stat"><div><b>${ok.length}</b><span>la ricevono oggi</span></div><div><b>${tgt.length-ok.length}</b><span>esclusi, senza consenso</span></div><div><b>${sent.length?Math.round(ret.length/sent.length*100)+'%':'–'}</b><span>tornati dopo l'invio</span></div></div>
+          <button class="sec" data-send="${a.k}" ${db.auto[a.k]?'':'disabled'}>Simula l'invio di oggi</button></div>
+        <div class="mail"><div class="mh">Oggetto: ${esc(a.sub)}</div><div class="mb"><h3>Sushi Hana</h3><p>${esc(a.body('Giulia'))}</p><p class="note">Non vuoi più ricevere offerte? Disiscriviti con un clic.</p></div></div>
+      </div>`}).join('')}`);
+  app.querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{db.auto[i.dataset.k]=i.checked;save();viewAutos();toast(i.checked?'Automazione attivata':'Automazione in pausa')});
+  app.querySelectorAll('button[data-send]').forEach(b=>b.onclick=()=>{
+    const a=AUTOS.find(x=>x.k===b.dataset.send);const ok=db.cs.filter(c=>a.seg(c)&&c.mk&&!c.mails.some(m=>m.t===a.n&&ago(m.d)<30));
+    ok.forEach(c=>c.mails.push({t:a.n,d:iso(today),ret:false}));save();viewAutos();toast(`${ok.length} email simulate per "${a.n}" (nessun invio reale)`);
+  });
+}
+
+function viewLoyalty(){
+  const near=db.cs.filter(c=>stamps(c)>=8).length;
+  shell('fedelta',`
+    <h2>Tessera fedeltà</h2>
+    <p>Una tessera digitale a timbri: un timbro per ogni visita, al decimo una cena omaggio. Il cameriere registra la visita cercando il cliente per nome o telefono.</p>
+    <div class="kpis">
+      <div class="kpi"><b>${STAMPS}</b><span>Timbri per il premio</span></div>
+      <div class="kpi"><b>${db.cs.reduce((a,c)=>a+Math.floor(c.v.length/STAMPS),0)}</b><span>Premi già ottenuti</span></div>
+      <div class="kpi"><b>${near}</b><span>A 1-2 timbri dal premio</span></div>
+      <div class="kpi"><b>${db.cs.filter(c=>ago(c.v[0].d)<=30).length}</b><span>Regali di benvenuto (30 gg)</span></div>
+    </div>
+    <div class="panel"><h3>Regalo di benvenuto</h3>
+      <div class="row"><div><label for="rw">Cosa riceve chi si registra</label><input id="rw" value="${esc(db.reward)}"></div><div style="flex:0 0 auto"><button id="srw">Salva</button></div></div>
+      <p class="note">Con molti coperti serve un regalo concreto e immediato, altrimenti pochi inquadrano il QR.</p>
+    </div>
+    <div class="panel"><h3>Registra una visita</h3>
+      <label for="fq">Cerca il cliente</label><input id="fq" placeholder="Nome o telefono">
+      <div class="tl" id="fr"></div>
+    </div>`);
+  document.getElementById('srw').onclick=()=>{const v=document.getElementById('rw').value.trim();if(v){db.reward=v;save();toast('Regalo aggiornato')}};
+  const fq=document.getElementById('fq'),fr=document.getElementById('fr');
+  fq.oninput=()=>{const k=fq.value.toLowerCase().trim();if(k.length<2){fr.innerHTML='';return}
+    fr.innerHTML=db.cs.filter(c=>(c.n+c.ph).toLowerCase().includes(k)).slice(0,6).map(c=>`<div><a href="#cliente-${esc(c.id)}">${esc(c.n)}</a><span>${stamps(c)}/${STAMPS} timbri</span></div>`).join('')||'<p class="note">Nessun cliente trovato.</p>'};
+}
+
+function route(){
+  const h=location.hash.slice(1)||'cliente';
+  if(h==='cliente')viewCustomer();
+  else if(h==='panoramica')viewOverview();
+  else if(h==='clienti')viewClients();
+  else if(h.startsWith('cliente-'))viewCard(h.slice(8));
+  else if(h.startsWith('seg-')){segF=h.slice(4);q='';viewClients()}
+  else if(h==='segmenti')viewSegments();
+  else if(h==='automazioni')viewAutos();
+  else if(h==='fedelta')viewLoyalty();
+  else viewCustomer();
+  window.scrollTo(0,0);
+}
+document.getElementById('reset').onclick=e=>{e.preventDefault();try{localStorage.removeItem(KEY)}catch(x){}db=makeData();cstate={step:1,id:null};route();toast('Demo reimpostata')};
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
