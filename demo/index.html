@@ -118,6 +118,36 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--card)}
 .orahead{display:grid;grid-template-columns:130px minmax(0,1fr);gap:20px;align-items:center}
 .row.pr{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.paw,.shake .cat,.pop{animation:none}}
+
+.phone.mys{background:radial-gradient(120% 80% at 50% 10%,#3b2a7a 0%,#1a1338 55%,#0d0a22 100%);color:#f1edff;border-color:#0b0820}
+.mys-b{padding:22px 22px 26px;text-align:center}
+.mys-b h2{font-size:25px;margin-top:4px}
+.mys-b .sub{color:#cfc6f5;margin:8px 0 6px;font-size:15px}
+.mys-b label{text-align:start;color:#e2dbff}
+.mys-b input:not([type=checkbox]){background:#ffffff14;border-color:#ffffff33;color:#fff;color-scheme:dark}
+.mys .coupon{background:#fff4e8;color:#2a1f5c;border-color:#f2c94c;box-shadow:0 0 30px #f2c94c55}.mys .coupon .note,.mys .omi .note{color:#6b5a9a}.mys .omi{text-align:start}
+.mys-b .chk{text-align:start}.mys-b .note{color:#b8addf}.mys-b a{color:#e2dbff}
+button.glow{width:100%;margin-top:18px;background:linear-gradient(90deg,#7c5cff,#ef5f45);box-shadow:0 0 24px #7c5cff88}
+.mys .cat{width:210px}.mys .catbox.small .cat{width:120px}
+.float .body{animation:fl 3.2s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.aura{transform-box:fill-box;transform-origin:center;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.7;transform:scale(.95)}50%{opacity:1;transform:scale(1.04)}}
+.f1,.f2,.tip{animation:flick 1.8s ease-in-out infinite}.f2{animation-delay:-.9s}
+@keyframes flick{0%,100%{transform:translateY(0);opacity:.85}50%{transform:translateY(-8px);opacity:1}}
+.st{animation:tw 2.4s ease-in-out infinite}.s2{animation-delay:-.8s}.s3{animation-delay:-1.6s}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+.orb{animation:orb 2s ease-in-out infinite}@keyframes orb{50%{opacity:.75}}
+.shake .aura{animation:pulse .4s ease-in-out infinite}
+.tease{opacity:0;transform:translateY(12px);transition:.6s;pointer-events:none}
+.tease.on{opacity:1;transform:none;pointer-events:auto}
+.wait{font:700 18px "Plus Jakarta Sans",sans-serif;color:#ffd6a0;margin:6px 0 10px}
+.gift{position:relative;width:70px;height:56px;margin:0 auto;animation:wob 1.2s ease-in-out infinite}
+.gift i{position:absolute;inset:16px 0 0;background:#ef5f45;border-radius:6px}
+.gift b{position:absolute;inset:6px -4px auto;height:16px;background:#ff8b6e;border-radius:4px}
+.gift::after{content:"";position:absolute;left:30px;top:6px;width:10px;height:50px;background:#f2c94c}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){.float .body,.aura,.f1,.f2,.tip,.st,.orb,.gift{animation:none}.tease{transition:none}}
 @media(max-width:860px){.cust,.auto{grid-template-columns:minmax(0,1fr)}.dash{grid-template-columns:minmax(0,1fr)}nav.side{flex-direction:row;overflow-x:auto;position:static}nav.side a{flex:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -134,7 +164,7 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--card)}
         <a href="#panoramica" id="sw-p">Pannello ristoratore</a>
       </div>
     </div>
-    <p class="note">Demo con dati di esempio di un sushi immaginario, "Sushi Hana". Niente viene inviato davvero: le modifiche restano solo in questo browser. <a href="#" id="reset">Reimposta demo</a></p>
+    <p class="note">Demo per Moov con clienti e numeri di esempio, tutti inventati. Niente viene inviato davvero: le modifiche restano solo in questo browser. <a href="#" id="reset">Reimposta demo</a></p>
   </div>
 </header>
 <main class="wrap" id="app"></main>
@@ -256,118 +286,142 @@ function drawPrize(){
   let x=Math.random()*tot;for(const p of ps){if((x-=p.p)<0)return p.n}
   return ps.length?ps[ps.length-1].n:db.reward;
 }
-const CAT=`<svg class="cat" viewBox="0 0 200 230" role="img" aria-label="Gattino oracolo">
- <ellipse cx="100" cy="222" rx="60" ry="6" fill="#0002"/>
- <ellipse cx="100" cy="162" rx="62" ry="58" fill="#fff" stroke="#1d2748" stroke-width="4"/>
- <path d="M56 58L62 16L94 42Z M144 58L138 16L106 42Z" fill="#fff" stroke="#1d2748" stroke-width="4" stroke-linejoin="round"/>
- <path d="M64 46L66 28L82 40Z M136 46L134 28L118 40Z" fill="#f7a8a0"/>
- <circle cx="100" cy="88" r="52" fill="#fff" stroke="#1d2748" stroke-width="4"/>
- <path d="M112 40q22 2 30 26q-18-4-30-26Z" fill="#f0a05a"/>
- <g class="paw"><ellipse cx="166" cy="96" rx="16" ry="22" fill="#fff" stroke="#1d2748" stroke-width="4"/><path d="M157 80q4-6 8 0M167 79q4-6 8 0" stroke="#1d2748" stroke-width="3" fill="none"/></g>
- <path d="M76 86q8-9 16 0M108 86q8-9 16 0" stroke="#1d2748" stroke-width="4" fill="none" stroke-linecap="round"/>
- <circle cx="70" cy="102" r="7" fill="#f7a8a0" opacity=".7"/><circle cx="130" cy="102" r="7" fill="#f7a8a0" opacity=".7"/>
- <path d="M96 98h8l-4 5Z" fill="#ef5f45"/><path d="M92 108q8 7 16 0" stroke="#1d2748" stroke-width="3" fill="none" stroke-linecap="round"/>
- <path d="M60 98h-22M60 106l-20 4M140 98h22M140 106l20 4" stroke="#1d2748" stroke-width="2.5" stroke-linecap="round"/>
- <path d="M58 132q42 22 84 0l-2 12q-40 20-80 0Z" fill="#ef5f45" stroke="#1d2748" stroke-width="3"/>
- <circle cx="100" cy="150" r="10" fill="#f2b43c" stroke="#1d2748" stroke-width="3"/><path d="M93 150h14" stroke="#1d2748" stroke-width="2"/>
- <rect x="70" y="172" width="60" height="30" rx="6" fill="#fdf3e3" stroke="#1d2748" stroke-width="3"/><path d="M80 182h40M80 191h28" stroke="#ef5f45" stroke-width="3" stroke-linecap="round"/>
- <ellipse cx="72" cy="206" rx="16" ry="11" fill="#fff" stroke="#1d2748" stroke-width="4"/><ellipse cx="128" cy="206" rx="16" ry="11" fill="#fff" stroke="#1d2748" stroke-width="4"/>
+const CAT=`<svg class="cat" viewBox="0 0 240 250" role="img" aria-label="Gatto oracolo di Moov">
+ <defs>
+  <radialGradient id="aura"><stop offset="0" stop-color="#b9a4ff" stop-opacity=".75"/><stop offset=".6" stop-color="#7c5cff" stop-opacity=".25"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fl" cx=".5" cy=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#8ff0ff"/><stop offset="1" stop-color="#5b7cff" stop-opacity=".2"/></radialGradient>
+ </defs>
+ <circle class="aura" cx="120" cy="125" r="112" fill="url(#aura)"/>
+ <g class="body">
+  <path d="M164 196q46-10 40-62" stroke="#e9e4ff" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M164 196q46-10 40-62" stroke="#2a1f5c" stroke-width="3" fill="none"/>
+  <path d="M160 206q54 4 62-44" stroke="#e9e4ff" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M160 206q54 4 62-44" stroke="#2a1f5c" stroke-width="3" fill="none"/>
+  <path class="tip" d="M204 134q-12-10 0-28q12 18 0 28Z M222 162q-12-10 0-28q12 18 0 28Z" fill="url(#fl)"/>
+  <ellipse cx="120" cy="172" rx="58" ry="56" fill="#f7f5ff" stroke="#2a1f5c" stroke-width="4"/>
+  <path d="M74 66L80 20L112 48Z M166 66L160 20L128 48Z" fill="#f7f5ff" stroke="#2a1f5c" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M82 54L84 34L100 46Z M158 54L156 34L140 46Z" fill="#c9b8ff"/>
+  <circle cx="120" cy="96" r="52" fill="#f7f5ff" stroke="#2a1f5c" stroke-width="4"/>
+  <path d="M120 54a9 9 0 1 0 7 14a7 7 0 1 1-7-14Z" fill="#7c5cff"/>
+  <path d="M94 96q8-8 16 0M130 96q8-8 16 0" stroke="#2a1f5c" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M86 88l-6-4M154 88l6-4" stroke="#7c5cff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="88" cy="110" r="7" fill="#ffb3c7" opacity=".7"/><circle cx="152" cy="110" r="7" fill="#ffb3c7" opacity=".7"/>
+  <path d="M116 106h8l-4 5Z" fill="#ef5f45"/><path d="M112 116q8 7 16 0" stroke="#2a1f5c" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M80 106h-24M80 114l-22 5M160 106h24M160 114l22 5" stroke="#2a1f5c" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M78 140q42 20 84 0l-2 12q-40 18-80 0Z" fill="#ef5f45" stroke="#2a1f5c" stroke-width="3"/>
+  <circle cx="120" cy="156" r="10" fill="#f2c94c" stroke="#2a1f5c" stroke-width="3"/>
+  <circle class="orb" cx="120" cy="196" r="20" fill="url(#fl)" stroke="#2a1f5c" stroke-width="3"/>
+  <ellipse cx="96" cy="206" rx="15" ry="11" fill="#f7f5ff" stroke="#2a1f5c" stroke-width="4"/><ellipse cx="144" cy="206" rx="15" ry="11" fill="#f7f5ff" stroke="#2a1f5c" stroke-width="4"/>
+ </g>
+ <path class="f1" d="M34 120q-14-12 0-34q14 22 0 34Z" fill="url(#fl)"/>
+ <path class="f2" d="M206 70q-11-9 0-26q11 17 0 26Z" fill="url(#fl)"/>
+ <g fill="#fff"><circle class="st s1" cx="30" cy="40" r="2"/><circle class="st s2" cx="210" cy="30" r="1.6"/><circle class="st s3" cx="20" cy="200" r="1.8"/></g>
 </svg>`;
 
 let cstate={step:1,id:null};
+const RNAME='Moov';
 function viewCustomer(){
   sw('c');
   const on=db.oracle.on;
-  let ph;
-  if(cstate.step===1){
-    ph=`<div class="ph-h"><h2>Benvenuto da Sushi Hana</h2><p>${on?'Registrati e scopri cosa ti predice il gatto oracolo: c\'è un premio per tutti.':'Registrati in 30 secondi: oggi ricevi '+esc(db.reward)+'.'}</p></div>
+  const c=cstate.id?db.cs.find(x=>x.id===cstate.id):null;
+  const fo=cstate.fo;
+  let ph,mys=on&&cstate.step!==2;
+  if(!on&&cstate.step===1){
+    ph=`<div class="ph-h"><h2>Benvenuto da ${RNAME}</h2><p>Registrati in 30 secondi: oggi ricevi ${esc(db.reward)}.</p></div>
     <form class="ph-b" id="f">
       <label for="fn">Nome</label><input id="fn" required autocomplete="given-name">
       <label for="fp">Cellulare o email</label><input id="fp" required>
-      ${on?'':'<label for="fb">Compleanno (facoltativo)</label><input id="fb" type="date">'}
-      <label class="chk"><input type="checkbox" id="fm"><span>Voglio ricevere offerte e novità da Sushi Hana via email</span></label>
-      <label class="chk"><input type="checkbox" id="fr"><span>Accetto che Sushi Hana usi le mie visite per propormi offerte su misura</span></label>
-      <p class="note">I consensi sono facoltativi: premio e tessera timbri valgono comunque. <a href="#" id="inf">Informativa privacy</a></p>
-      <p class="note" id="infx" hidden>Titolare: Sushi Hana. Dati usati per tessera fedeltà e gioco a premi e, solo con consenso, offerte (conservati 24 mesi) e analisi delle visite (12 mesi). Puoi chiedere copia o cancellazione in ogni momento.</p>
-      <button class="acc" type="submit">${on?'Registrati e gioca':'Registrati e ricevi il regalo'}</button>
+      <label for="fb">Compleanno (facoltativo)</label><input id="fb" type="date">
+      ${CONS}
+      <button class="acc" type="submit">Registrati e ricevi il regalo</button>
     </form>`;
-  }else if(cstate.step==='oracle'){
-    const c=db.cs.find(x=>x.id===cstate.id);
-    ph=`<div class="ph-h ora"><h2>Il gatto oracolo</h2><p>${esc(c.n.split(' ')[0])}, dimmi chi sei e ti svelo il tuo destino. Poi scuoti il gatto.</p></div>
-    <form class="ph-b" id="of">
-      <div class="catbox" id="cb">${CAT}</div>
-      <label for="os">Cognome</label><input id="os" autocomplete="family-name">
-      <label for="ob">Data di nascita</label><input id="ob" type="date">
-      <p class="note">Facoltativi: senza, il gatto legge solo il tuo nome. Con la data di nascita ti fa anche gli auguri al compleanno.</p>
-      <button class="acc" type="submit" id="ogo">Scuoti il gatto</button>
+  }else if(cstate.step===1){
+    ph=`<form class="mys-b" id="of">
+      <div class="catbox float" id="cb">${CAT}</div>
+      <h2>Chiedi fortuna al gatto oracolo di ${RNAME}</h2>
+      <p class="sub">Al gatto servono solo il tuo nome e la tua data di nascita: ti darà un buon auspicio.</p>
+      <label for="on">Il tuo nome</label><input id="on" required autocomplete="given-name">
+      <label for="ob">Data di nascita</label><input id="ob" type="date" required>
+      <button class="glow" type="submit" id="ogo">Chiedi al gatto</button>
     </form>`;
   }else if(cstate.step==='reveal'){
-    const c=db.cs.find(x=>x.id===cstate.id);const pz=c.prizes[c.prizes.length-1];
-    ph=`<div class="ph-h ora"><h2>Il tuo destino</h2><p>Il gatto ha parlato.</p></div>
-    <div class="ph-b">
-      <div class="omi"><div class="ti"><span lang="ja">${esc(pz.k)}</span><small>${esc(pz.kt)}</small></div>
-        <div><p class="fq">"${esc(pz.f)}"</p>${pz.z?`<p class="note">Il tuo segno cinese è ${esc(pz.z)}: il gatto lo sapeva.</p>`:''}</div></div>
-      <div class="coupon pop"><span class="note">Il tuo premio</span><br><b>${esc(pz.t.toUpperCase())}</b><br><span class="note">Mostralo al cameriere · Codice ${esc(c.id.toUpperCase())}</span></div>
-      <button id="tocard">Vedi la tua tessera</button>
+    ph=`<div class="mys-b">
+      <div class="catbox small float">${CAT}</div>
+      <div class="omi"><div class="ti"><span lang="ja">${esc(fo.tier[0])}</span><small>${esc(fo.tier[1])}</small></div>
+        <div><p class="fq">"${esc(fo.f)}"</p>${fo.z?`<p class="note">${esc(fo.n)}, il tuo segno cinese è ${esc(fo.z)}: il gatto lo sapeva.</p>`:''}</div></div>
+      <div class="tease" id="tease"><p class="wait">Aspetta... ${RNAME} ha anche un regalo per te</p>
+        <div class="gift" aria-hidden="true"><i></i><b></b></div>
+        <button class="glow" id="accogli">Accogli il dono</button></div>
     </div>`;
+  }else if(cstate.step==='gift'){
+    ph=`<form class="mys-b" id="gf">
+      <div class="coupon pop"><span class="note">Il dono del gatto</span><br><b>${esc(fo.prize.toUpperCase())}</b></div>
+      <p class="sub" style="margin-top:14px">Per riscuoterlo lascia la tua email o il cellulare: il buono arriva lì e lo mostri al cameriere.</p>
+      <label for="fp">Cellulare o email</label><input id="fp" required>
+      ${CONS}
+      <button class="glow" type="submit">Riscuoti il dono</button>
+    </form>`;
   }else{
-    const c=db.cs.find(x=>x.id===cstate.id);const s=stamps(c)||(c.v.length?STAMPS:0);
+    const s=stamps(c)||(c.v.length?STAMPS:0);
     const pz=c.prizes&&c.prizes.length?c.prizes[c.prizes.length-1].t:db.reward;
-    ph=`<div class="ph-h"><h2>Ciao ${esc(c.n.split(' ')[0])}!</h2><p>Sei registrato. Mostra questa schermata al cameriere.</p></div>
+    ph=`<div class="ph-h"><h2>Ciao ${esc(c.n.split(' ')[0])}!</h2><p>Il tuo dono è pronto. Mostra questa schermata al cameriere.</p></div>
     <div class="ph-b">
-      <div class="coupon" style="margin-top:16px"><span class="note">Il tuo premio di oggi</span><br><b>${esc(pz.toUpperCase())}</b><br><span class="note">Codice ${esc(c.id.toUpperCase())}</span></div>
+      <div class="coupon" style="margin-top:16px"><span class="note">Il tuo dono di oggi</span><br><b>${esc(pz.toUpperCase())}</b><br><span class="note">Codice ${esc(c.id.toUpperCase())}</span></div>
       <h3 style="margin-top:18px">La tua tessera: ${s} ${s===1?"timbro":"timbri"} su ${STAMPS}</h3>
       <div class="stamps">${Array.from({length:STAMPS},(_,i)=>`<span class="${i<s?'f':''}">${i<s?'✓':i+1}</span>`).join('')}</div>
-      <p class="note">Al decimo timbro: una cena omaggio per una persona.${on?' Alla prossima visita il gatto ha una nuova predizione per te.':''}</p>
-      <button class="sec" id="again">Nuova registrazione</button>
+      <p class="note">Al decimo timbro: una cena omaggio per una persona.${on?' Alla prossima visita il gatto ha un nuovo auspicio per te.':''}</p>
+      <button class="sec" id="again">Ricomincia la demo</button>
     </div>`;
   }
   app.innerHTML=`<section class="cust">
-    <div class="phone">${ph}</div>
+    <div class="phone${mys?' mys':''}">${ph}</div>
     <div>
-      <h1>Così il cliente si registra al tavolo</h1>
-      <p>Sul tavolo (o sul tablet degli ordini) c'è un QR. Il cliente lo inquadra con il telefono e si apre questa pagina: nessuna app da scaricare.</p>
+      <h1>Così il cliente arriva dal QR del tavolo</h1>
+      <p>Sul tavolo (o sul tablet degli ordini) c'è un QR. Il cliente lo inquadra e si apre questa pagina: nessuna app da scaricare.</p>
       <div class="steps">
-        <div><b>1</b><span>Lascia nome e contatto e sceglie i consensi, che non sono mai già spuntati.</span></div>
-        ${on?`<div><b>2</b><span>Gioca con il gatto oracolo: lascia cognome e data di nascita, riceve una frase sul suo destino e un premio sicuro. La sorte sceglie solo quale.</span></div>
-        <div><b>3</b><span>Riceve la tessera a timbri. Premio e predizione finiscono nella sua scheda, nel pannello del ristoratore.</span></div>`
-        :`<div><b>2</b><span>Riceve subito il regalo di benvenuto e la tessera a timbri.</span></div>
+        ${on?`<div><b>1</b><span>Il gatto oracolo lo accoglie: il cliente scrive nome e data di nascita e riceve un buon auspicio.</span></div>
+        <div><b>2</b><span>"Aspetta, ${RNAME} ha anche un regalo per te": accoglie il dono. Tutti ricevono un premio, la sorte sceglie solo quale.</span></div>
+        <div><b>3</b><span>Per riscuoterlo lascia email o cellulare e sceglie i consensi. Ora è nel pannello, con premio e tessera a timbri.</span></div>`
+        :`<div><b>1</b><span>Lascia nome e contatto e sceglie i consensi, che non sono mai già spuntati.</span></div>
+        <div><b>2</b><span>Riceve subito il regalo di benvenuto e la tessera a timbri.</span></div>
         <div><b>3</b><span>Nel pannello del ristoratore compare la sua scheda, con la data e il registro dei consensi.</span></div>`}
       </div>
       <p style="margin-top:22px"><a href="#clienti">Apri il pannello e guarda la lista clienti</a></p>
     </div></section>`;
   const st=cstate.step;
-  if(st===1){
-    document.getElementById('inf').onclick=e=>{e.preventDefault();const x=document.getElementById('infx');x.hidden=!x.hidden};
-    document.getElementById('f').onsubmit=e=>{
-      e.preventDefault();
-      const n=document.getElementById('fn').value.trim(),p=document.getElementById('fp').value.trim();
-      if(!n||!p)return;
-      const id='c'+Date.now().toString(36);
-      const isMail=p.includes('@');const fb=document.getElementById('fb');
-      const c={id,n,ph:isMail?'':p,em:isMail?p:'',bd:fb?fb.value:'',mk:document.getElementById('fm').checked,pr:document.getElementById('fr').checked,
-        cd:iso(today),v:[{d:iso(today),s:0}],src:'QR tavolo',mails:[],prizes:[],log:new Date().toLocaleString('it-IT')};
-      if(c.mk&&db.auto.welcome)c.mails.push({t:'Grazie della visita',d:iso(today),ret:false});
-      db.cs.unshift(c);save();cstate={step:on?'oracle':2,id};viewCustomer();toast('Cliente registrato: ora è nel pannello');
-    };
-  }else if(st==='oracle'){
-    document.getElementById('of').onsubmit=e=>{
-      e.preventDefault();
-      const c=db.cs.find(x=>x.id===cstate.id);
-      const s=document.getElementById('os').value.trim(),bd=document.getElementById('ob').value;
-      if(s&&!c.n.includes(' '))c.n=`${c.n} ${s}`;
-      if(bd)c.bd=bd;
-      const fo=fortune(c.n,s,bd);
-      c.prizes.push({t:drawPrize(),d:iso(today),r:false,f:fo.f,k:fo.tier[0],kt:fo.tier[1],z:fo.z});
-      save();
-      const b=document.getElementById('ogo');b.disabled=true;b.textContent='Il gatto sta pensando...';
+  const inf=document.getElementById('inf');if(inf)inf.onclick=e=>{e.preventDefault();const x=document.getElementById('infx');x.hidden=!x.hidden};
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const create=(n,p,bd,prize)=>{
+    const id='c'+Date.now().toString(36);const isMail=p.includes('@');
+    const c={id,n,ph:isMail?'':p,em:isMail?p:'',bd,mk:document.getElementById('fm').checked,pr:document.getElementById('fr').checked,
+      cd:iso(today),v:[{d:iso(today),s:0}],src:'QR tavolo',mails:[],prizes:prize?[prize]:[],log:new Date().toLocaleString('it-IT')};
+    if(c.mk&&db.auto.welcome)c.mails.push({t:'Grazie della visita',d:iso(today),ret:false});
+    db.cs.unshift(c);save();return id;
+  };
+  if(!on&&st===1){
+    document.getElementById('f').onsubmit=e=>{e.preventDefault();
+      const n=document.getElementById('fn').value.trim(),p=document.getElementById('fp').value.trim();if(!n||!p)return;
+      cstate={step:2,id:create(n,p,document.getElementById('fb').value,null)};viewCustomer();toast('Cliente registrato: ora è nel pannello')};
+  }else if(st===1){
+    document.getElementById('of').onsubmit=e=>{e.preventDefault();
+      const n=document.getElementById('on').value.trim(),bd=document.getElementById('ob').value;if(!n||!bd)return;
+      const f=fortune(n,'',bd);cstate={step:'reveal',id:null,fo:{...f,n,bd,prize:drawPrize()}};
+      const b=document.getElementById('ogo');b.disabled=true;b.textContent='Il gatto sta ascoltando le stelle...';
       document.getElementById('cb').classList.add('shake');
-      const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(()=>{cstate.step='reveal';viewCustomer()},rm?100:1700);
+      setTimeout(viewCustomer,rm?100:1800);
     };
-  }else if(st==='reveal')document.getElementById('tocard').onclick=()=>{cstate.step=2;viewCustomer()};
-  else document.getElementById('again').onclick=()=>{cstate={step:1,id:null};viewCustomer()};
+  }else if(st==='reveal'){
+    setTimeout(()=>{const t=document.getElementById('tease');if(t)t.classList.add('on')},rm?0:1600);
+    document.getElementById('accogli').onclick=()=>{cstate.step='gift';viewCustomer()};
+  }else if(st==='gift'){
+    document.getElementById('gf').onsubmit=e=>{e.preventDefault();
+      const p=document.getElementById('fp').value.trim();if(!p)return;
+      const id=create(fo.n,p,fo.bd,{t:fo.prize,d:iso(today),r:false,f:fo.f,k:fo.tier[0],kt:fo.tier[1],z:fo.z});
+      cstate={step:2,id};viewCustomer();toast('Cliente registrato: ora è nel pannello')};
+  }else document.getElementById('again').onclick=()=>{cstate={step:1,id:null};viewCustomer()};
 }
+const CONS=`<label class="chk"><input type="checkbox" id="fm"><span>Voglio ricevere offerte e novità da ${RNAME} via email o SMS</span></label>
+      <label class="chk"><input type="checkbox" id="fr"><span>Accetto che ${RNAME} usi le mie visite per propormi offerte su misura</span></label>
+      <p class="note">I consensi sono facoltativi: il dono e la tessera timbri valgono comunque. <a href="#" id="inf">Informativa privacy</a></p>
+      <p class="note" id="infx" hidden>Titolare: ${RNAME}. Dati usati per il dono, la tessera fedeltà e il gioco e, solo con consenso, per offerte (conservati 24 mesi) e analisi delle visite (12 mesi). Puoi chiedere copia o cancellazione in ogni momento.</p>`;
 
 const NAV=[['panoramica','Panoramica'],['clienti','Clienti'],['segmenti','Segmenti'],['automazioni','Email automatiche'],['fedelta','Fedeltà'],['oracolo','Gatto oracolo']];
 function shell(active,inner){
@@ -390,7 +444,7 @@ function viewOverview(){
   const mx=Math.max(...weeks.map(w=>w.nw+w.rt),1);
   shell('panoramica',`
     <h1>Il ${rr}% dei nuovi clienti torna entro 60 giorni</h1>
-    <p class="note">Sushi Hana, dati di esempio. Il tasso di ritorno è il numero da far crescere.</p>
+    <p class="note">Moov, dati di esempio. Il tasso di ritorno è il numero da far crescere.</p>
     <div class="kpis">
       <div class="kpi hi"><b>${rr}%</b><span>Tasso di ritorno a 60 giorni</span></div>
       <div class="kpi"><b>${cs.length}</b><span>Clienti registrati</span></div>
@@ -484,11 +538,11 @@ function viewSegments(){
 
 const AUTOS=[
  {k:'welcome',n:'Grazie della visita',w:'Il giorno dopo la prima visita',seg:c=>c.v.length===1&&ago(c.v[0].d)<=1,
-  sub:'Grazie di essere passato da Sushi Hana!',body:n=>`Ciao ${n}, grazie per la visita di ieri. Sulla tua tessera c'è già il primo timbro: al decimo la cena è offerta da noi.`},
+  sub:'Grazie di essere passato da Moov!',body:n=>`Ciao ${n}, grazie per la visita di ieri. Sulla tua tessera c'è già il primo timbro: al decimo la cena è offerta da noi.`},
  {k:'miss',n:'Ci manchi',w:'45 giorni senza visite',seg:SEGS[2].f,
   sub:'Ci manchi! Un regalo per il tuo ritorno',body:n=>`Ciao ${n}, è da un po' che non ci vediamo. Torna entro 14 giorni e ricevi un piatto di gyoza in omaggio, basta mostrare questa email.`},
  {k:'bday',n:'Buon compleanno',w:'Il mese del compleanno',seg:SEGS[4].f,
-  sub:'Buon compleanno da Sushi Hana',body:n=>`Tanti auguri ${n}! Per festeggiare, questo mese il dolce è offerto da noi per tutto il tavolo.`}
+  sub:'Buon compleanno da Moov',body:n=>`Tanti auguri ${n}! Per festeggiare, questo mese il dolce è offerto da noi per tutto il tavolo.`}
 ];
 function viewAutos(){
   shell('automazioni',`
@@ -500,7 +554,7 @@ function viewAutos(){
           <p class="note">Quando: ${a.w}</p>
           <div class="stat"><div><b>${ok.length}</b><span>la ricevono oggi</span></div><div><b>${tgt.length-ok.length}</b><span>esclusi, senza consenso</span></div><div><b>${sent.length?Math.round(ret.length/sent.length*100)+'%':'–'}</b><span>tornati dopo l'invio</span></div></div>
           <button class="sec" data-send="${a.k}" ${db.auto[a.k]?'':'disabled'}>Simula l'invio di oggi</button></div>
-        <div class="mail"><div class="mh">Oggetto: ${esc(a.sub)}</div><div class="mb"><h3>Sushi Hana</h3><p>${esc(a.body('Giulia'))}</p><p class="note">Non vuoi più ricevere offerte? Disiscriviti con un clic.</p></div></div>
+        <div class="mail"><div class="mh">Oggetto: ${esc(a.sub)}</div><div class="mb"><h3>Moov</h3><p>${esc(a.body('Giulia'))}</p><p class="note">Non vuoi più ricevere offerte? Disiscriviti con un clic.</p></div></div>
       </div>`}).join('')}`);
   app.querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{db.auto[i.dataset.k]=i.checked;save();viewAutos();toast(i.checked?'Automazione attivata':'Automazione in pausa')});
   app.querySelectorAll('button[data-send]').forEach(b=>b.onclick=()=>{
@@ -542,7 +596,7 @@ function viewOracle(){
   shell('oracolo',`
     <div class="orahead"><div class="catbox small">${CAT}</div><div>
       <h2>Gatto oracolo</h2>
-      <p>Dopo la registrazione il cliente lascia cognome e data di nascita, scuote il gatto e riceve una frase sul suo destino più un premio. <b>Tutti vincono un premio</b>: la sorte sceglie solo quale.</p>
+      <p>Il cliente arriva dal QR, lascia nome e data di nascita e riceve un buon auspicio. Poi il gatto gli offre un dono, che riscuote lasciando email o cellulare. <b>Tutti vincono un premio</b>: la sorte sceglie solo quale.</p>
       <label class="tg"><input type="checkbox" id="oon" ${o.on?'checked':''}>Gioco attivo nella pagina del QR</label>
     </div></div>
     <div class="kpis">
