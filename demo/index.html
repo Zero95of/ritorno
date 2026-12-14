@@ -161,6 +161,11 @@ button.glow{width:100%;margin-top:18px;background:linear-gradient(90deg,#7c5cff,
 .shake .orbg{animation:orbp .35s ease-in-out infinite}
 .mys .cat{width:230px}.mys .catbox.small .cat{width:130px}.catbox.small .cat{width:120px}
 @media(prefers-reduced-motion:reduce){.halo,.orbg,.spk,.float .catw,.shake .catw{animation:none}}
+
+.mlogo{display:block;width:150px;height:auto;margin:2px auto 4px;filter:drop-shadow(0 0 10px #f2c94c44)}
+.mlogo.sm{width:96px}
+.plogo{width:130px;height:auto;margin:0 14px 14px;filter:drop-shadow(0 1px 0 #0003)}
+@media(max-width:860px){.plogo{width:84px;margin:0 8px 0 0;align-self:center}}
 @media(max-width:860px){.cust,.auto{grid-template-columns:minmax(0,1fr)}.dash{grid-template-columns:minmax(0,1fr)}nav.side{flex-direction:row;overflow-x:auto;position:static}nav.side a{flex:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -328,6 +333,7 @@ function viewCustomer(){
     </form>`;
   }else if(cstate.step===1){
     ph=`<form class="mys-b" id="of">
+      <img class="mlogo" src="moov-logo.webp" alt="Moov Restaurant">
       <div class="catbox float" id="cb">${CAT}</div>
       <h2>Chiedi fortuna al gatto oracolo di ${RNAME}</h2>
       <p class="sub">Al gatto servono solo il tuo nome e la tua data di nascita: ti darà un buon auspicio.</p>
@@ -337,6 +343,7 @@ function viewCustomer(){
     </form>`;
   }else if(cstate.step==='reveal'){
     ph=`<div class="mys-b">
+      <img class="mlogo sm" src="moov-logo.webp" alt="Moov Restaurant">
       <div class="catbox small float">${CAT}</div>
       <div class="omi"><div class="ti"><span lang="ja">${esc(fo.tier[0])}</span><small>${esc(fo.tier[1])}</small></div>
         <div><p class="fq">"${esc(fo.f)}"</p>${fo.z?`<p class="note">${esc(fo.n)}, il tuo segno cinese è ${esc(fo.z)}: il gatto lo sapeva.</p>`:''}</div></div>
@@ -346,6 +353,7 @@ function viewCustomer(){
     </div>`;
   }else if(cstate.step==='gift'){
     ph=`<form class="mys-b" id="gf">
+      <img class="mlogo sm" src="moov-logo.webp" alt="Moov Restaurant">
       <div class="catbox small float">${CAT}</div>
       <div class="coupon pop"><span class="note">Il dono del gatto</span><br><b>${esc(fo.prize.toUpperCase())}</b><br><span class="note">Da riscuotere entro ${db.oracle.days} giorni</span></div>
       <p class="sub" style="margin-top:14px">Per riscuoterlo lascia la tua email o il cellulare: il buono arriva lì e lo mostri al cameriere.</p>
@@ -421,7 +429,7 @@ const CONS=`<label class="chk"><input type="checkbox" id="fm"><span>Voglio ricev
 const NAV=[['panoramica','Panoramica'],['clienti','Clienti'],['segmenti','Segmenti'],['automazioni','Email automatiche'],['fedelta','Fedeltà'],['oracolo','Gatto oracolo']];
 function shell(active,inner){
   sw('p');
-  app.innerHTML=`<div class="dash"><nav class="side" aria-label="Pannello">${NAV.map(([k,l])=>`<a href="#${k}" class="${k===active?'on':''}">${l}</a>`).join('')}</nav><section>${inner}</section></div>`;
+  app.innerHTML=`<div class="dash"><nav class="side" aria-label="Pannello"><img class="plogo" src="moov-logo.webp" alt="Moov Restaurant">${NAV.map(([k,l])=>`<a href="#${k}" class="${k===active?'on':''}">${l}</a>`).join('')}</nav><section>${inner}</section></div>`;
 }
 
 function viewOverview(){
