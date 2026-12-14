@@ -223,9 +223,9 @@ function makeData(){
   for(const c of cs){c.prizes=[];if(r()<.45){const pz=o.prizes[Math.floor(r()*4)].n;const t=tiers[Math.floor(r()*4)];c.prizes.push({t:pz,d:c.cd,r:c.v.length>1||r()<.5,f:'',k:t[0],kt:t[1],z:''})}}
   return{cs,auto:{welcome:true,miss:true,bday:true},reward:'un dolce in omaggio',oracle:o};
 }
-function defOracle(){return{on:true,prizes:[{n:'Un dolce in omaggio',p:40},{n:'Una bevanda in omaggio',p:30},{n:'Sconto del 10% alla prossima visita',p:20},{n:'Un piatto di gyoza in omaggio',p:9},{n:'Cena gratis per una persona',p:1}]}}
+function defOracle(){return{on:true,days:14,prizes:[{n:'Un dolce in omaggio',p:40},{n:'Una bevanda in omaggio',p:30},{n:'Sconto del 10% alla prossima visita',p:20},{n:'Un piatto di gyoza in omaggio',p:9},{n:'Cena gratis per una persona',p:1}]}}
 let db;
-function fix(){if(!db.oracle)db.oracle=defOracle();for(const c of db.cs)if(!c.prizes)c.prizes=[]}
+function fix(){if(!db.oracle)db.oracle=defOracle();if(!db.oracle.days)db.oracle.days=14;for(const c of db.cs)if(!c.prizes)c.prizes=[]}
 function load(){try{const s=localStorage.getItem(KEY);if(s){db=JSON.parse(s);fix();return}}catch(e){}db=makeData()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 load();
@@ -316,6 +316,14 @@ const CAT=`<svg class="cat" viewBox="0 0 240 250" role="img" aria-label="Gatto o
  <g fill="#fff"><circle class="st s1" cx="30" cy="40" r="2"/><circle class="st s2" cx="210" cy="30" r="1.6"/><circle class="st s3" cx="20" cy="200" r="1.8"/></g>
 </svg>`;
 
+const addD=(s,n)=>iso(new Date(parse(s).getTime()+n*DAY));
+const expOf=p=>p.x||addD(p.d,db.oracle.days);
+const pState=p=>p.r?'r':(ago(expOf(p))>0?'x':'o');
+const pTag=p=>({r:'<span class="tag m">Riscattato</span>',x:'<span class="tag m">Scaduto</span>',o:`<span class="tag">Entro il ${fmtD(expOf(p))}</span>`})[pState(p)];
+const prizeMail=(c,p)=>`<div class="mail"><div class="mh">A: ${esc(c.em||c.ph)} · ${c.em?'Email':'SMS'} · Oggetto: Il dono del gatto oracolo di Moov</div><div class="mb"><h3>Il tuo dono ti aspetta</h3>
+  <p>Ciao ${esc(c.n.split(' ')[0])}, il gatto oracolo ti ha riservato: <b>${esc(p.t)}</b>.</p>
+  <p>Codice: <b>${esc(c.id.toUpperCase())}</b><br>Valido fino al <b>${fmtD(expOf(p))}</b>, alla tua prossima visita da Moov.</p>
+  <p class="note">Mostra questo messaggio al cameriere. Il dono non è convertibile in denaro.</p></div></div>`;
 let cstate={step:1,id:null};
 const RNAME='Moov';
 function viewCustomer(){
@@ -353,7 +361,7 @@ function viewCustomer(){
     </div>`;
   }else if(cstate.step==='gift'){
     ph=`<form class="mys-b" id="gf">
-      <div class="coupon pop"><span class="note">Il dono del gatto</span><br><b>${esc(fo.prize.toUpperCase())}</b></div>
+      <div class="coupon pop"><span class="note">Il dono del gatto</span><br><b>${esc(fo.prize.toUpperCase())}</b><br><span class="note">Da riscuotere entro ${db.oracle.days} giorni</span></div>
       <p class="sub" style="margin-top:14px">Per riscuoterlo lascia la tua email o il cellulare: il buono arriva lì e lo mostri al cameriere.</p>
       <label for="fp">Cellulare o email</label><input id="fp" required>
       ${CONS}
@@ -361,10 +369,11 @@ function viewCustomer(){
     </form>`;
   }else{
     const s=stamps(c)||(c.v.length?STAMPS:0);
-    const pz=c.prizes&&c.prizes.length?c.prizes[c.prizes.length-1].t:db.reward;
+    const lp=c.prizes&&c.prizes.length?c.prizes[c.prizes.length-1]:null;const pz=lp?lp.t:db.reward;
     ph=`<div class="ph-h"><h2>Ciao ${esc(c.n.split(' ')[0])}!</h2><p>Il tuo dono è pronto. Mostra questa schermata al cameriere.</p></div>
     <div class="ph-b">
-      <div class="coupon" style="margin-top:16px"><span class="note">Il tuo dono di oggi</span><br><b>${esc(pz.toUpperCase())}</b><br><span class="note">Codice ${esc(c.id.toUpperCase())}</span></div>
+      <div class="coupon" style="margin-top:16px"><span class="note">Il tuo dono di oggi</span><br><b>${esc(pz.toUpperCase())}</b><br><span class="note">Codice ${esc(c.id.toUpperCase())}${lp?` · Valido fino al ${fmtD(expOf(lp))}`:''}</span></div>
+      ${lp?`<p class="note" style="margin-top:12px">Ti abbiamo mandato questo messaggio:</p>${prizeMail(c,lp)}`:''}
       <h3 style="margin-top:18px">La tua tessera: ${s} ${s===1?"timbro":"timbri"} su ${STAMPS}</h3>
       <div class="stamps">${Array.from({length:STAMPS},(_,i)=>`<span class="${i<s?'f':''}">${i<s?'✓':i+1}</span>`).join('')}</div>
       <p class="note">Al decimo timbro: una cena omaggio per una persona.${on?' Alla prossima visita il gatto ha un nuovo auspicio per te.':''}</p>
@@ -414,7 +423,7 @@ function viewCustomer(){
   }else if(st==='gift'){
     document.getElementById('gf').onsubmit=e=>{e.preventDefault();
       const p=document.getElementById('fp').value.trim();if(!p)return;
-      const id=create(fo.n,p,fo.bd,{t:fo.prize,d:iso(today),r:false,f:fo.f,k:fo.tier[0],kt:fo.tier[1],z:fo.z});
+      const id=create(fo.n,p,fo.bd,{t:fo.prize,d:iso(today),x:addD(iso(today),db.oracle.days),r:false,f:fo.f,k:fo.tier[0],kt:fo.tier[1],z:fo.z});
       cstate={step:2,id};viewCustomer();toast('Cliente registrato: ora è nel pannello')};
   }else document.getElementById('again').onclick=()=>{cstate={step:1,id:null};viewCustomer()};
 }
@@ -510,7 +519,7 @@ function viewCard(id){
           <div><span>Analisi delle visite</span><span>${c.pr?'Sì, consenso del '+fmtD(c.cd):'No'}</span></div>
         </div>
         <h3 style="margin-top:20px">Premi del gatto oracolo</h3>
-        <div class="tl">${c.prizes.length?c.prizes.map((p,i)=>`<div><span>${esc(p.t)} · ${fmtD(p.d)}${p.f?`<br><small class="note">"${esc(p.f)}"</small>`:''}</span><span>${p.r?'<span class="tag m">Riscattato</span>':`<button class="sec" style="min-height:36px" data-rd="${i}">Riscatta</button>`}</span></div>`).join(''):'<p class="note">Nessuna giocata.</p>'}</div>
+        <div class="tl">${c.prizes.length?c.prizes.map((p,i)=>`<div><span>${esc(p.t)} · ${fmtD(p.d)}${p.f?`<br><small class="note">"${esc(p.f)}"</small>`:''}</span><span>${pTag(p)}${pState(p)==='o'?`<br><button class="sec" style="min-height:36px;margin-top:4px" data-rd="${i}">Riscatta</button>`:''}</span></div>`).join(''):'<p class="note">Nessuna giocata.</p>'}</div>
         <h3 style="margin-top:20px">Email ricevute</h3>
         <div class="tl">${c.mails.length?c.mails.map(m=>`<div><span>${esc(m.t)} · ${fmtD(m.d)}</span><span>${m.ret?'<span class="tag g">È tornato</span>':''}</span></div>`).join(''):'<p class="note">Nessuna email.</p>'}</div>
         <div class="row" style="margin-top:16px"><button class="sec" id="del">Cancella i dati del cliente (richiesta GDPR)</button></div>
@@ -591,7 +600,7 @@ function viewLoyalty(){
 function viewOracle(){
   const o=db.oracle;
   const all=db.cs.flatMap(c=>(c.prizes||[]).map(p=>({...p,c})));
-  const open=all.filter(p=>!p.r).length;
+  const open=all.filter(p=>pState(p)==='o').length;const exp=all.filter(p=>pState(p)==='x').length;
   const tot=o.prizes.reduce((a,p)=>a+(Number(p.p)||0),0);
   shell('oracolo',`
     <div class="orahead"><div class="catbox small">${CAT}</div><div>
@@ -602,8 +611,8 @@ function viewOracle(){
     <div class="kpis">
       <div class="kpi hi"><b>${all.length}</b><span>Giocate</span></div>
       <div class="kpi"><b>${open}</b><span>Premi da riscattare</span></div>
-      <div class="kpi"><b>${all.length-open}</b><span>Premi riscattati</span></div>
-      <div class="kpi"><b>${db.cs.filter(c=>c.bd).length}</b><span>Clienti con data di nascita</span></div>
+      <div class="kpi"><b>${all.filter(p=>p.r).length}</b><span>Premi riscattati</span></div>
+      <div class="kpi"><b>${exp}</b><span>Premi scaduti</span></div>
     </div>
     <div class="panel"><h3>Premi e probabilità</h3>
       <p class="note">Scrivi i premi e quante volte su 100 deve uscire ciascuno. Totale attuale: ${tot} su 100.</p>
@@ -611,12 +620,19 @@ function viewOracle(){
       <div class="row" style="margin-top:14px"><div style="flex:0 0 auto"><button class="sec" id="padd">Aggiungi premio</button></div><div style="flex:0 0 auto"><button id="psave">Salva premi</button></div></div>
       <p class="note" style="margin-top:12px">Siccome nessuno resta a mani vuote e il premio è legato a una visita, il gioco dovrebbe restare fuori dalle regole dei concorsi a premio: da confermare con un consulente prima del lancio.</p>
     </div>
+    <div class="panel auto"><div><h3>Scadenza del dono</h3>
+      <p class="note">Quanti giorni ha il cliente per riscuotere il dono. Una scadenza breve spinge a tornare presto.</p>
+      <div class="row"><div><label for="odays">Giorni per riscuotere</label><input id="odays" type="number" min="1" max="365" value="${o.days}"></div><div style="flex:0 0 auto"><button id="dsave">Salva</button></div></div>
+      <p class="note" style="margin-top:10px">Vale per i doni nuovi. A destra il messaggio che riceve il cliente.</p></div>
+      ${prizeMail({n:'Giulia Rossi',em:'giulia@esempio.it',id:'cmxdemo1'},{t:o.prizes[0]?o.prizes[0].n:db.reward,d:iso(today),x:addD(iso(today),o.days)})}
+    </div>
     <div class="panel"><h3>Ultime giocate</h3>
       <div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Data</th><th>Esito</th><th>Premio</th><th>Stato</th></tr></thead><tbody>
-      ${all.sort((a,b)=>b.d.localeCompare(a.d)).slice(0,12).map(p=>`<tr class="cl" data-id="${esc(p.c.id)}" tabindex="0"><td><b>${esc(p.c.n)}</b></td><td>${fmtD(p.d)}</td><td><span lang="ja">${esc(p.k||'')}</span> ${esc(p.kt||'')}</td><td>${esc(p.t)}</td><td>${p.r?'<span class="tag m">Riscattato</span>':'<span class="tag">Da riscattare</span>'}</td></tr>`).join('')}
+      ${all.sort((a,b)=>b.d.localeCompare(a.d)).slice(0,12).map(p=>`<tr class="cl" data-id="${esc(p.c.id)}" tabindex="0"><td><b>${esc(p.c.n)}</b></td><td>${fmtD(p.d)}</td><td><span lang="ja">${esc(p.k||'')}</span> ${esc(p.kt||'')}</td><td>${esc(p.t)}</td><td>${pTag(p)}</td></tr>`).join('')}
       </tbody></table></div></div>`);
   document.getElementById('oon').onchange=e=>{o.on=e.target.checked;save();toast(o.on?'Gioco attivato':'Gioco disattivato: la pagina del QR dà il regalo fisso')};
   const read=()=>o.prizes.map((p,i)=>({n:document.getElementById('pn'+i).value.trim(),p:Math.max(0,Number(document.getElementById('pp'+i).value)||0)}));
+  document.getElementById('dsave').onclick=()=>{const v=Math.round(Number(document.getElementById('odays').value));if(v>=1){o.days=v;save();viewOracle();toast('Scadenza aggiornata: '+v+' giorni')}};
   document.getElementById('psave').onclick=()=>{o.prizes=read().filter(p=>p.n);save();viewOracle();toast('Premi salvati')};
   document.getElementById('padd').onclick=()=>{o.prizes=read();o.prizes.push({n:'Nuovo premio',p:0});viewOracle()};
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{o.prizes=read();o.prizes.splice(Number(b.dataset.rm),1);viewOracle()});
