@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ritorno demo</title>
-<meta name="claude:search" content="Demo cliccabile di una web app di fidelizzazione per ristoranti, con dati di esempio di un sushi. Il cliente si registra dal QR del tavolo e riceve una tessera a timbri; il ristoratore vede clienti, schede, segmenti, email automatiche e tasso di ritorno in un pannello. Simile a un CRM per ristoranti.">
+<meta name="claude:search" content="Demo cliccabile di una web app di fidelizzazione per ristoranti, con dati di esempio di un sushi. Il cliente si registra dal QR del tavolo, gioca con un gattino oracolo che gli predice il destino e gli dà un premio, e riceve una tessera a timbri; il ristoratore vede clienti, schede, segmenti, email automatiche e tasso di ritorno in un pannello. Simile a un CRM per ristoranti.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +98,26 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--card)}
 .tl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
 .back{background:none;color:var(--mut);padding:0;min-height:36px}
 .hd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+.ph-h.ora{background:var(--ind)}
+.catbox{display:grid;place-items:center;padding:8px 0 0}
+.cat{width:170px;height:auto}
+.catbox.small .cat{width:110px}
+.paw{transform-box:view-box;transform-origin:160px 125px;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+.shake .cat{animation:shake .35s ease-in-out 5}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.omi{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;margin:18px 0;background:#fdf3e3;color:#1d2748;border-radius:12px;padding:14px;border:2px solid #1d2748}
+.omi .note{color:#5d6474}
+.omi .ti{background:#c8321f;color:#fff;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:10px 4px;align-self:start}
+.omi .ti span{font-size:24px;font-weight:700;line-height:1.1}
+.omi .ti small{font-size:11px;line-height:1.2}
+.fq{font:700 17px/1.4 "Plus Jakarta Sans",sans-serif;margin:0 0 6px}
+.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.orahead{display:grid;grid-template-columns:130px minmax(0,1fr);gap:20px;align-items:center}
+.row.pr{margin-top:6px}
+@media(prefers-reduced-motion:reduce){.paw,.shake .cat,.pop{animation:none}}
 @media(max-width:860px){.cust,.auto{grid-template-columns:minmax(0,1fr)}.dash{grid-template-columns:minmax(0,1fr)}nav.side{flex-direction:row;overflow-x:auto;position:static}nav.side a{flex:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -168,10 +188,15 @@ function makeData(){
   for(const c of cs){
     if(c.mk&&c.v.length>2&&r()<.35){const v=c.v[c.v.length-1];c.mails.push({t:'Ci manchi',d:iso(new Date(parse(v.d).getTime()-4*DAY)),ret:true})}
   }
-  return{cs,auto:{welcome:true,miss:true,bday:true},reward:'un dolce in omaggio'};
+  const o=defOracle();
+  const tiers=[['大吉','Grande fortuna'],['中吉','Buona fortuna'],['吉','Fortuna'],['小吉','Piccola fortuna']];
+  for(const c of cs){c.prizes=[];if(r()<.45){const pz=o.prizes[Math.floor(r()*4)].n;const t=tiers[Math.floor(r()*4)];c.prizes.push({t:pz,d:c.cd,r:c.v.length>1||r()<.5,f:'',k:t[0],kt:t[1],z:''})}}
+  return{cs,auto:{welcome:true,miss:true,bday:true},reward:'un dolce in omaggio',oracle:o};
 }
+function defOracle(){return{on:true,prizes:[{n:'Un dolce in omaggio',p:40},{n:'Una bevanda in omaggio',p:30},{n:'Sconto del 10% alla prossima visita',p:20},{n:'Un piatto di gyoza in omaggio',p:9},{n:'Cena gratis per una persona',p:1}]}}
 let db;
-function load(){try{const s=localStorage.getItem(KEY);if(s){db=JSON.parse(s);return}}catch(e){}db=makeData()}
+function fix(){if(!db.oracle)db.oracle=defOracle();for(const c of db.cs)if(!c.prizes)c.prizes=[]}
+function load(){try{const s=localStorage.getItem(KEY);if(s){db=JSON.parse(s);fix();return}}catch(e){}db=makeData()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 load();
 
@@ -199,30 +224,101 @@ function returnRate(){
 // ---------- views ----------
 function sw(view){document.getElementById('sw-c').classList.toggle('on',view==='c');document.getElementById('sw-p').classList.toggle('on',view==='p')}
 
+// ---------- oracle cat ----------
+const ZOD=['il Topo','il Bue','la Tigre','il Coniglio','il Drago','il Serpente','il Cavallo','la Capra','la Scimmia','il Gallo','il Cane','il Maiale'];
+const TIERS=[['大吉','Grande fortuna'],['中吉','Buona fortuna'],['吉','Fortuna'],['小吉','Piccola fortuna']];
+const FORT=[
+ 'Una porta che credevi chiusa si aprirà prima della prossima luna.',
+ 'Chi divide il piatto con te oggi ti porterà una bella notizia.',
+ 'Il tuo coraggio è come il wasabi: poco basta per cambiare tutto.',
+ 'Un viaggio, anche breve, ti farà vedere le cose in modo nuovo.',
+ 'La pazienza del riso che cuoce sarà premiata: aspetta ancora un po\'.',
+ 'Questa settimana una persona lontana penserà a te con affetto.',
+ 'Le idee che scrivi stasera saranno buone domani mattina.',
+ 'Fortuna in amicizia: un vecchio legame tornerà più forte.',
+ 'Un piccolo rischio porta un grande sorriso. Assaggia qualcosa di nuovo.',
+ 'Il denaro arriva come la marea: ora sta salendo.',
+ 'La tua gentilezza tornerà indietro moltiplicata, come un timbro sulla tessera.',
+ 'Un sogno che hai messo da parte chiede di essere ripreso.',
+ 'Sarai tu a portare buon umore al tavolo, oggi e la prossima volta.',
+ 'Una decisione che rimandi si scioglierà da sola, come il ghiaccio nel tè.',
+ 'Il gatto vede luce nel tuo mese: muoviti senza paura.',
+ 'Una sorpresa dolce ti aspetta, forse proprio prima del conto.'
+];
+const hashStr=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function fortune(n,s,bd){
+  const h=hashStr(`${n}|${s}|${bd}|${iso(today)}`.toLowerCase());
+  const z=bd?ZOD[((parse(bd).getFullYear()-4)%12+12)%12]:'';
+  return{tier:TIERS[h%4],f:FORT[(h>>>3)%FORT.length],z};
+}
+function drawPrize(){
+  const ps=db.oracle.prizes.filter(p=>p.p>0);const tot=ps.reduce((a,p)=>a+p.p,0);
+  let x=Math.random()*tot;for(const p of ps){if((x-=p.p)<0)return p.n}
+  return ps.length?ps[ps.length-1].n:db.reward;
+}
+const CAT=`<svg class="cat" viewBox="0 0 200 230" role="img" aria-label="Gattino oracolo">
+ <ellipse cx="100" cy="222" rx="60" ry="6" fill="#0002"/>
+ <ellipse cx="100" cy="162" rx="62" ry="58" fill="#fff" stroke="#1d2748" stroke-width="4"/>
+ <path d="M56 58L62 16L94 42Z M144 58L138 16L106 42Z" fill="#fff" stroke="#1d2748" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M64 46L66 28L82 40Z M136 46L134 28L118 40Z" fill="#f7a8a0"/>
+ <circle cx="100" cy="88" r="52" fill="#fff" stroke="#1d2748" stroke-width="4"/>
+ <path d="M112 40q22 2 30 26q-18-4-30-26Z" fill="#f0a05a"/>
+ <g class="paw"><ellipse cx="166" cy="96" rx="16" ry="22" fill="#fff" stroke="#1d2748" stroke-width="4"/><path d="M157 80q4-6 8 0M167 79q4-6 8 0" stroke="#1d2748" stroke-width="3" fill="none"/></g>
+ <path d="M76 86q8-9 16 0M108 86q8-9 16 0" stroke="#1d2748" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <circle cx="70" cy="102" r="7" fill="#f7a8a0" opacity=".7"/><circle cx="130" cy="102" r="7" fill="#f7a8a0" opacity=".7"/>
+ <path d="M96 98h8l-4 5Z" fill="#ef5f45"/><path d="M92 108q8 7 16 0" stroke="#1d2748" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M60 98h-22M60 106l-20 4M140 98h22M140 106l20 4" stroke="#1d2748" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M58 132q42 22 84 0l-2 12q-40 20-80 0Z" fill="#ef5f45" stroke="#1d2748" stroke-width="3"/>
+ <circle cx="100" cy="150" r="10" fill="#f2b43c" stroke="#1d2748" stroke-width="3"/><path d="M93 150h14" stroke="#1d2748" stroke-width="2"/>
+ <rect x="70" y="172" width="60" height="30" rx="6" fill="#fdf3e3" stroke="#1d2748" stroke-width="3"/><path d="M80 182h40M80 191h28" stroke="#ef5f45" stroke-width="3" stroke-linecap="round"/>
+ <ellipse cx="72" cy="206" rx="16" ry="11" fill="#fff" stroke="#1d2748" stroke-width="4"/><ellipse cx="128" cy="206" rx="16" ry="11" fill="#fff" stroke="#1d2748" stroke-width="4"/>
+</svg>`;
+
 let cstate={step:1,id:null};
 function viewCustomer(){
   sw('c');
+  const on=db.oracle.on;
   let ph;
   if(cstate.step===1){
-    ph=`<div class="ph-h"><h2>Benvenuto da Sushi Hana</h2><p>Registrati in 30 secondi: oggi ricevi ${esc(db.reward)}.</p></div>
+    ph=`<div class="ph-h"><h2>Benvenuto da Sushi Hana</h2><p>${on?'Registrati e scopri cosa ti predice il gatto oracolo: c\'è un premio per tutti.':'Registrati in 30 secondi: oggi ricevi '+esc(db.reward)+'.'}</p></div>
     <form class="ph-b" id="f">
       <label for="fn">Nome</label><input id="fn" required autocomplete="given-name">
       <label for="fp">Cellulare o email</label><input id="fp" required>
-      <label for="fb">Compleanno (facoltativo)</label><input id="fb" type="date">
+      ${on?'':'<label for="fb">Compleanno (facoltativo)</label><input id="fb" type="date">'}
       <label class="chk"><input type="checkbox" id="fm"><span>Voglio ricevere offerte e novità da Sushi Hana via email</span></label>
       <label class="chk"><input type="checkbox" id="fr"><span>Accetto che Sushi Hana usi le mie visite per propormi offerte su misura</span></label>
-      <p class="note">I consensi sono facoltativi: il dolce e la tessera timbri valgono comunque. <a href="#" id="inf">Informativa privacy</a></p>
-      <p class="note" id="infx" hidden>Titolare: Sushi Hana. Dati usati per tessera fedeltà e, solo con consenso, offerte (conservati 24 mesi) e analisi delle visite (12 mesi). Puoi chiedere copia o cancellazione in ogni momento.</p>
-      <button class="acc" type="submit">Registrati e ricevi il regalo</button>
+      <p class="note">I consensi sono facoltativi: premio e tessera timbri valgono comunque. <a href="#" id="inf">Informativa privacy</a></p>
+      <p class="note" id="infx" hidden>Titolare: Sushi Hana. Dati usati per tessera fedeltà e gioco a premi e, solo con consenso, offerte (conservati 24 mesi) e analisi delle visite (12 mesi). Puoi chiedere copia o cancellazione in ogni momento.</p>
+      <button class="acc" type="submit">${on?'Registrati e gioca':'Registrati e ricevi il regalo'}</button>
     </form>`;
+  }else if(cstate.step==='oracle'){
+    const c=db.cs.find(x=>x.id===cstate.id);
+    ph=`<div class="ph-h ora"><h2>Il gatto oracolo</h2><p>${esc(c.n.split(' ')[0])}, dimmi chi sei e ti svelo il tuo destino. Poi scuoti il gatto.</p></div>
+    <form class="ph-b" id="of">
+      <div class="catbox" id="cb">${CAT}</div>
+      <label for="os">Cognome</label><input id="os" autocomplete="family-name">
+      <label for="ob">Data di nascita</label><input id="ob" type="date">
+      <p class="note">Facoltativi: senza, il gatto legge solo il tuo nome. Con la data di nascita ti fa anche gli auguri al compleanno.</p>
+      <button class="acc" type="submit" id="ogo">Scuoti il gatto</button>
+    </form>`;
+  }else if(cstate.step==='reveal'){
+    const c=db.cs.find(x=>x.id===cstate.id);const pz=c.prizes[c.prizes.length-1];
+    ph=`<div class="ph-h ora"><h2>Il tuo destino</h2><p>Il gatto ha parlato.</p></div>
+    <div class="ph-b">
+      <div class="omi"><div class="ti"><span lang="ja">${esc(pz.k)}</span><small>${esc(pz.kt)}</small></div>
+        <div><p class="fq">"${esc(pz.f)}"</p>${pz.z?`<p class="note">Il tuo segno cinese è ${esc(pz.z)}: il gatto lo sapeva.</p>`:''}</div></div>
+      <div class="coupon pop"><span class="note">Il tuo premio</span><br><b>${esc(pz.t.toUpperCase())}</b><br><span class="note">Mostralo al cameriere · Codice ${esc(c.id.toUpperCase())}</span></div>
+      <button id="tocard">Vedi la tua tessera</button>
+    </div>`;
   }else{
     const c=db.cs.find(x=>x.id===cstate.id);const s=stamps(c)||(c.v.length?STAMPS:0);
+    const pz=c.prizes&&c.prizes.length?c.prizes[c.prizes.length-1].t:db.reward;
     ph=`<div class="ph-h"><h2>Ciao ${esc(c.n.split(' ')[0])}!</h2><p>Sei registrato. Mostra questa schermata al cameriere.</p></div>
     <div class="ph-b">
-      <div class="coupon" style="margin-top:16px"><span class="note">Il tuo regalo di oggi</span><br><b>${esc(db.reward.toUpperCase())}</b><br><span class="note">Codice ${esc(c.id.toUpperCase())}</span></div>
+      <div class="coupon" style="margin-top:16px"><span class="note">Il tuo premio di oggi</span><br><b>${esc(pz.toUpperCase())}</b><br><span class="note">Codice ${esc(c.id.toUpperCase())}</span></div>
       <h3 style="margin-top:18px">La tua tessera: ${s} ${s===1?"timbro":"timbri"} su ${STAMPS}</h3>
       <div class="stamps">${Array.from({length:STAMPS},(_,i)=>`<span class="${i<s?'f':''}">${i<s?'✓':i+1}</span>`).join('')}</div>
-      <p class="note">Al decimo timbro: una cena omaggio per una persona.</p>
+      <p class="note">Al decimo timbro: una cena omaggio per una persona.${on?' Alla prossima visita il gatto ha una nuova predizione per te.':''}</p>
       <button class="sec" id="again">Nuova registrazione</button>
     </div>`;
   }
@@ -233,28 +329,47 @@ function viewCustomer(){
       <p>Sul tavolo (o sul tablet degli ordini) c'è un QR. Il cliente lo inquadra con il telefono e si apre questa pagina: nessuna app da scaricare.</p>
       <div class="steps">
         <div><b>1</b><span>Lascia nome e contatto e sceglie i consensi, che non sono mai già spuntati.</span></div>
-        <div><b>2</b><span>Riceve subito il regalo di benvenuto e la tessera a timbri.</span></div>
-        <div><b>3</b><span>Nel pannello del ristoratore compare la sua scheda, con la data e il registro dei consensi.</span></div>
+        ${on?`<div><b>2</b><span>Gioca con il gatto oracolo: lascia cognome e data di nascita, riceve una frase sul suo destino e un premio sicuro. La sorte sceglie solo quale.</span></div>
+        <div><b>3</b><span>Riceve la tessera a timbri. Premio e predizione finiscono nella sua scheda, nel pannello del ristoratore.</span></div>`
+        :`<div><b>2</b><span>Riceve subito il regalo di benvenuto e la tessera a timbri.</span></div>
+        <div><b>3</b><span>Nel pannello del ristoratore compare la sua scheda, con la data e il registro dei consensi.</span></div>`}
       </div>
       <p style="margin-top:22px"><a href="#clienti">Apri il pannello e guarda la lista clienti</a></p>
     </div></section>`;
-  if(cstate.step===1){
+  const st=cstate.step;
+  if(st===1){
     document.getElementById('inf').onclick=e=>{e.preventDefault();const x=document.getElementById('infx');x.hidden=!x.hidden};
     document.getElementById('f').onsubmit=e=>{
       e.preventDefault();
       const n=document.getElementById('fn').value.trim(),p=document.getElementById('fp').value.trim();
       if(!n||!p)return;
       const id='c'+Date.now().toString(36);
-      const isMail=p.includes('@');
-      const c={id,n,ph:isMail?'':p,em:isMail?p:'',bd:document.getElementById('fb').value,mk:document.getElementById('fm').checked,pr:document.getElementById('fr').checked,
-        cd:iso(today),v:[{d:iso(today),s:0}],src:'QR tavolo',mails:[],log:new Date().toLocaleString('it-IT')};
+      const isMail=p.includes('@');const fb=document.getElementById('fb');
+      const c={id,n,ph:isMail?'':p,em:isMail?p:'',bd:fb?fb.value:'',mk:document.getElementById('fm').checked,pr:document.getElementById('fr').checked,
+        cd:iso(today),v:[{d:iso(today),s:0}],src:'QR tavolo',mails:[],prizes:[],log:new Date().toLocaleString('it-IT')};
       if(c.mk&&db.auto.welcome)c.mails.push({t:'Grazie della visita',d:iso(today),ret:false});
-      db.cs.unshift(c);save();cstate={step:2,id};viewCustomer();toast('Cliente registrato: ora è nel pannello');
+      db.cs.unshift(c);save();cstate={step:on?'oracle':2,id};viewCustomer();toast('Cliente registrato: ora è nel pannello');
     };
-  }else document.getElementById('again').onclick=()=>{cstate={step:1,id:null};viewCustomer()};
+  }else if(st==='oracle'){
+    document.getElementById('of').onsubmit=e=>{
+      e.preventDefault();
+      const c=db.cs.find(x=>x.id===cstate.id);
+      const s=document.getElementById('os').value.trim(),bd=document.getElementById('ob').value;
+      if(s&&!c.n.includes(' '))c.n=`${c.n} ${s}`;
+      if(bd)c.bd=bd;
+      const fo=fortune(c.n,s,bd);
+      c.prizes.push({t:drawPrize(),d:iso(today),r:false,f:fo.f,k:fo.tier[0],kt:fo.tier[1],z:fo.z});
+      save();
+      const b=document.getElementById('ogo');b.disabled=true;b.textContent='Il gatto sta pensando...';
+      document.getElementById('cb').classList.add('shake');
+      const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(()=>{cstate.step='reveal';viewCustomer()},rm?100:1700);
+    };
+  }else if(st==='reveal')document.getElementById('tocard').onclick=()=>{cstate.step=2;viewCustomer()};
+  else document.getElementById('again').onclick=()=>{cstate={step:1,id:null};viewCustomer()};
 }
 
-const NAV=[['panoramica','Panoramica'],['clienti','Clienti'],['segmenti','Segmenti'],['automazioni','Email automatiche'],['fedelta','Fedeltà']];
+const NAV=[['panoramica','Panoramica'],['clienti','Clienti'],['segmenti','Segmenti'],['automazioni','Email automatiche'],['fedelta','Fedeltà'],['oracolo','Gatto oracolo']];
 function shell(active,inner){
   sw('p');
   app.innerHTML=`<div class="dash"><nav class="side" aria-label="Pannello">${NAV.map(([k,l])=>`<a href="#${k}" class="${k===active?'on':''}">${l}</a>`).join('')}</nav><section>${inner}</section></div>`;
@@ -340,6 +455,8 @@ function viewCard(id){
           <div><span>Offerte via email</span><span>${c.mk?'Sì, consenso del '+fmtD(c.cd):'No'}</span></div>
           <div><span>Analisi delle visite</span><span>${c.pr?'Sì, consenso del '+fmtD(c.cd):'No'}</span></div>
         </div>
+        <h3 style="margin-top:20px">Premi del gatto oracolo</h3>
+        <div class="tl">${c.prizes.length?c.prizes.map((p,i)=>`<div><span>${esc(p.t)} · ${fmtD(p.d)}${p.f?`<br><small class="note">"${esc(p.f)}"</small>`:''}</span><span>${p.r?'<span class="tag m">Riscattato</span>':`<button class="sec" style="min-height:36px" data-rd="${i}">Riscatta</button>`}</span></div>`).join(''):'<p class="note">Nessuna giocata.</p>'}</div>
         <h3 style="margin-top:20px">Email ricevute</h3>
         <div class="tl">${c.mails.length?c.mails.map(m=>`<div><span>${esc(m.t)} · ${fmtD(m.d)}</span><span>${m.ret?'<span class="tag g">È tornato</span>':''}</span></div>`).join(''):'<p class="note">Nessuna email.</p>'}</div>
         <div class="row" style="margin-top:16px"><button class="sec" id="del">Cancella i dati del cliente (richiesta GDPR)</button></div>
@@ -353,6 +470,7 @@ function viewCard(id){
     const m=c.mails[c.mails.length-1];if(m&&ago(m.d)<=30)m.ret=true;
     save();viewCard(id);toast(stamps(c)===0?'Visita registrata: tessera completa, cena omaggio!':'Visita registrata e timbro aggiunto');
   };
+  app.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{c.prizes[Number(b.dataset.rd)].r=true;save();viewCard(id);toast('Premio segnato come riscattato')});
   document.getElementById('del').onclick=()=>{document.getElementById('delc').hidden=false};
   document.getElementById('del2').onclick=()=>{db.cs=db.cs.filter(x=>x.id!==id);save();location.hash='clienti';toast('Dati del cliente cancellati')};
 }
@@ -403,7 +521,7 @@ function viewLoyalty(){
       <div class="kpi"><b>${db.cs.filter(c=>ago(c.v[0].d)<=30).length}</b><span>Regali di benvenuto (30 gg)</span></div>
     </div>
     <div class="panel"><h3>Regalo di benvenuto</h3>
-      <div class="row"><div><label for="rw">Cosa riceve chi si registra</label><input id="rw" value="${esc(db.reward)}"></div><div style="flex:0 0 auto"><button id="srw">Salva</button></div></div>
+      <div class="row"><div><label for="rw">Cosa riceve chi si registra (se il gatto oracolo è spento)</label><input id="rw" value="${esc(db.reward)}"></div><div style="flex:0 0 auto"><button id="srw">Salva</button></div></div>
       <p class="note">Con molti coperti serve un regalo concreto e immediato, altrimenti pochi inquadrano il QR.</p>
     </div>
     <div class="panel"><h3>Registra una visita</h3>
@@ -416,6 +534,41 @@ function viewLoyalty(){
     fr.innerHTML=db.cs.filter(c=>(c.n+c.ph).toLowerCase().includes(k)).slice(0,6).map(c=>`<div><a href="#cliente-${esc(c.id)}">${esc(c.n)}</a><span>${stamps(c)}/${STAMPS} timbri</span></div>`).join('')||'<p class="note">Nessun cliente trovato.</p>'};
 }
 
+function viewOracle(){
+  const o=db.oracle;
+  const all=db.cs.flatMap(c=>(c.prizes||[]).map(p=>({...p,c})));
+  const open=all.filter(p=>!p.r).length;
+  const tot=o.prizes.reduce((a,p)=>a+(Number(p.p)||0),0);
+  shell('oracolo',`
+    <div class="orahead"><div class="catbox small">${CAT}</div><div>
+      <h2>Gatto oracolo</h2>
+      <p>Dopo la registrazione il cliente lascia cognome e data di nascita, scuote il gatto e riceve una frase sul suo destino più un premio. <b>Tutti vincono un premio</b>: la sorte sceglie solo quale.</p>
+      <label class="tg"><input type="checkbox" id="oon" ${o.on?'checked':''}>Gioco attivo nella pagina del QR</label>
+    </div></div>
+    <div class="kpis">
+      <div class="kpi hi"><b>${all.length}</b><span>Giocate</span></div>
+      <div class="kpi"><b>${open}</b><span>Premi da riscattare</span></div>
+      <div class="kpi"><b>${all.length-open}</b><span>Premi riscattati</span></div>
+      <div class="kpi"><b>${db.cs.filter(c=>c.bd).length}</b><span>Clienti con data di nascita</span></div>
+    </div>
+    <div class="panel"><h3>Premi e probabilità</h3>
+      <p class="note">Scrivi i premi e quante volte su 100 deve uscire ciascuno. Totale attuale: ${tot} su 100.</p>
+      <div id="pl">${o.prizes.map((p,i)=>`<div class="row pr"><div><label for="pn${i}">Premio</label><input id="pn${i}" value="${esc(p.n)}"></div><div style="flex:0 0 110px"><label for="pp${i}">Su 100</label><input id="pp${i}" type="number" min="0" max="100" value="${Number(p.p)||0}"></div><div style="flex:0 0 auto"><button class="sec" data-rm="${i}" aria-label="Togli ${esc(p.n)}">Togli</button></div></div>`).join('')}</div>
+      <div class="row" style="margin-top:14px"><div style="flex:0 0 auto"><button class="sec" id="padd">Aggiungi premio</button></div><div style="flex:0 0 auto"><button id="psave">Salva premi</button></div></div>
+      <p class="note" style="margin-top:12px">Siccome nessuno resta a mani vuote e il premio è legato a una visita, il gioco dovrebbe restare fuori dalle regole dei concorsi a premio: da confermare con un consulente prima del lancio.</p>
+    </div>
+    <div class="panel"><h3>Ultime giocate</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Data</th><th>Esito</th><th>Premio</th><th>Stato</th></tr></thead><tbody>
+      ${all.sort((a,b)=>b.d.localeCompare(a.d)).slice(0,12).map(p=>`<tr class="cl" data-id="${esc(p.c.id)}" tabindex="0"><td><b>${esc(p.c.n)}</b></td><td>${fmtD(p.d)}</td><td><span lang="ja">${esc(p.k||'')}</span> ${esc(p.kt||'')}</td><td>${esc(p.t)}</td><td>${p.r?'<span class="tag m">Riscattato</span>':'<span class="tag">Da riscattare</span>'}</td></tr>`).join('')}
+      </tbody></table></div></div>`);
+  document.getElementById('oon').onchange=e=>{o.on=e.target.checked;save();toast(o.on?'Gioco attivato':'Gioco disattivato: la pagina del QR dà il regalo fisso')};
+  const read=()=>o.prizes.map((p,i)=>({n:document.getElementById('pn'+i).value.trim(),p:Math.max(0,Number(document.getElementById('pp'+i).value)||0)}));
+  document.getElementById('psave').onclick=()=>{o.prizes=read().filter(p=>p.n);save();viewOracle();toast('Premi salvati')};
+  document.getElementById('padd').onclick=()=>{o.prizes=read();o.prizes.push({n:'Nuovo premio',p:0});viewOracle()};
+  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{o.prizes=read();o.prizes.splice(Number(b.dataset.rm),1);viewOracle()});
+  app.querySelectorAll('tr.cl').forEach(tr=>{const go=()=>location.hash='cliente-'+tr.dataset.id;tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+}
+
 function route(){
   const h=location.hash.slice(1)||'cliente';
   if(h==='cliente')viewCustomer();
@@ -426,6 +579,7 @@ function route(){
   else if(h==='segmenti')viewSegments();
   else if(h==='automazioni')viewAutos();
   else if(h==='fedelta')viewLoyalty();
+  else if(h==='oracolo')viewOracle();
   else viewCustomer();
   window.scrollTo(0,0);
 }

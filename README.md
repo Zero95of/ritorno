@@ -9,7 +9,7 @@ Web app per ristoranti che raccoglie i dati dei clienti al tavolo (QR), li profi
 
 ## Cosa fa la demo
 
-- **Vista cliente**: registrazione dal QR con consensi separati e facoltativi, regalo di benvenuto, tessera a 10 timbri.
-- **Pannello ristoratore**: tasso di ritorno a 60 giorni, lista clienti e scheda cliente (visite, spesa, consensi, cancellazione dati), segmenti automatici, email automatiche simulate, fedeltà.
+- **Vista cliente**: registrazione dal QR con consensi separati e facoltativi, gioco del gatto oracolo (frase sul destino e premio sicuro, la sorte sceglie solo quale), tessera a 10 timbri.
+- **Pannello ristoratore**: tasso di ritorno a 60 giorni, lista clienti e scheda cliente (visite, spesa, consensi, cancellazione dati), segmenti automatici, email automatiche simulate, fedeltà, impostazioni del gatto oracolo (premi e probabilità) e premi da riscattare.
 
 Le modifiche fatte nella demo restano solo nel browser (localStorage). Nessun messaggio viene inviato.
