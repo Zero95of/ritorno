@@ -97,6 +97,14 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:var(--card)}
 .tl{display:grid;gap:6px;margin-top:8px;font-size:14px}
 .tl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
 .back{background:none;color:var(--mut);padding:0;min-height:36px}
+.banner{background:var(--acc2);border-radius:12px;padding:10px 12px;font-size:14px;margin:16px 0 0}
+.code{display:inline-block;font:800 20px ui-monospace,Menlo,monospace;letter-spacing:2px;margin:6px 0 2px}
+.vres{border-radius:14px;padding:16px;margin:10px 0;border:2px solid var(--line);background:var(--card)}
+.vres.ok{border-color:var(--ok)}.vres.bad{border-color:var(--acc)}
+.vres .vst{display:inline-block;font-weight:800;font-size:13px;letter-spacing:1px;padding:3px 10px;border-radius:20px;background:var(--line);color:var(--mut)}
+.vres.ok .vst{background:var(--ok);color:#fff}.vres.bad .vst{background:var(--acc);color:#fff}
+.vres .vpz{display:block;font:800 24px "Plus Jakarta Sans",sans-serif;margin:8px 0 4px}.vres p{margin:4px 0}
+button.big{width:100%;min-height:56px;font-size:18px;margin-top:8px}
 .hd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 
 .ph-h.ora{background:var(--ind)}
@@ -180,9 +188,10 @@ button.glow{width:100%;margin-top:18px;background:linear-gradient(90deg,#7c5cff,
       <div class="sw">
         <a href="#cliente" id="sw-c">Vista cliente (QR)</a>
         <a href="#panoramica" id="sw-p">Pannello ristoratore</a>
+        <a href="#staff" id="sw-s">Staff: verifica codici</a>
       </div>
     </div>
-    <p class="note">Demo per Moov con clienti e numeri di esempio, tutti inventati. Niente viene inviato davvero: le modifiche restano solo in questo browser. <a href="#" id="reset">Reimposta demo</a></p>
+    <p class="note">Demo per Moov con clienti e numeri di esempio, tutti inventati. Le modifiche restano solo in questo browser<span id="mailnote">, e nessuna email parte davvero</span>. <a href="#" id="reset">Reimposta demo</a></p>
   </div>
 </header>
 <main class="wrap" id="app"></main>
@@ -198,6 +207,7 @@ const dOff=n=>new Date(today.getTime()-n*DAY);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
 const ago=s=>Math.round((today-parse(s))/DAY);
+const addD=(s,n)=>iso(new Date(parse(s).getTime()+n*DAY));
 const fmtD=s=>parse(s).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
 const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
 const app=document.getElementById('app');
@@ -239,12 +249,15 @@ function makeData(){
   const o=defOracle();
   const tiers=[['大吉','Grande fortuna'],['中吉','Buona fortuna'],['吉','Fortuna'],['小吉','Piccola fortuna']];
   for(const c of cs){c.prizes=[];if(r()<.45){const pz=o.prizes[Math.floor(r()*4)].n;const t=tiers[Math.floor(r()*4)];c.prizes.push({t:pz,d:c.cd,r:c.v.length>1||r()<.5,f:'',k:t[0],kt:t[1],z:''})}}
-  return{cs,auto:{welcome:true,miss:true,bday:true},reward:'un dolce in omaggio',oracle:o};
+  return{cs,auto:{welcome:true,miss:true,remind:true,bday:true},reward:'un dolce in omaggio',oracle:o};
 }
 function defOracle(){return{on:true,days:14,prizes:[{n:'Un dolce in omaggio',p:40},{n:'Una bevanda in omaggio',p:30},{n:'Sconto del 10% alla prossima visita',p:20},{n:'Un piatto di gyoza in omaggio',p:9},{n:'Cena gratis per una persona',p:1}]}}
 let db;
-function fix(){if(!db.oracle)db.oracle=defOracle();if(!db.oracle.days)db.oracle.days=14;for(const c of db.cs)if(!c.prizes)c.prizes=[]}
-function load(){try{const s=localStorage.getItem(KEY);if(s){db=JSON.parse(s);fix();return}}catch(e){}db=makeData()}
+function fix(){if(!db.oracle)db.oracle=defOracle();if(!db.oracle.days)db.oracle.days=14;if(db.oracle.wait==null)db.oracle.wait=7;if(!db.mail)db.mail={pk:'',sv:'',tp:''};if(db.auto.remind==null)db.auto.remind=true;
+  for(const c of db.cs){if(!c.prizes)c.prizes=[];for(const p of c.prizes){if(!p.code)p.code=newCode();if(p.r&&!p.rd){const d3=addD(p.d,Math.min(3,db.oracle.days-1));p.rd=(ago(d3)>=1?d3:p.d)+'T20:30'}}}}
+const CODEA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode(){let c;do{c='MOOV-'+Array.from({length:4},()=>CODEA[Math.floor(Math.random()*CODEA.length)]).join('')}while(db&&db.cs&&db.cs.some(x=>(x.prizes||[]).some(p=>p.code===c)));return c}
+function load(){try{const s=localStorage.getItem(KEY);if(s){db=JSON.parse(s);fix();return}}catch(e){}db=makeData();fix()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
 load();
 
@@ -270,7 +283,7 @@ function returnRate(){
 }
 
 // ---------- views ----------
-function sw(view){document.getElementById('sw-c').classList.toggle('on',view==='c');document.getElementById('sw-p').classList.toggle('on',view==='p')}
+function sw(view){for(const k of ['c','p','s'])document.getElementById('sw-'+k).classList.toggle('on',view===k)}
 
 // ---------- oracle cat ----------
 const ZOD=['il Topo','il Bue','la Tigre','il Coniglio','il Drago','il Serpente','il Cavallo','la Capra','la Scimmia','il Gallo','il Cane','il Maiale'];
@@ -306,14 +319,27 @@ function drawPrize(){
 }
 const CAT=`<span class="cat catw"><i class="halo"></i><img src="gatto.webp" alt="Il gatto oracolo di Moov: gatto nero con sfera di cristallo"><i class="orbg"></i><i class="spk k1"></i><i class="spk k2"></i><i class="spk k3"></i></span>`;
 
-const addD=(s,n)=>iso(new Date(parse(s).getTime()+n*DAY));
 const expOf=p=>p.x||addD(p.d,db.oracle.days);
 const pState=p=>p.r?'r':(ago(expOf(p))>0?'x':'o');
 const pTag=p=>({r:'<span class="tag m">Riscattato</span>',x:'<span class="tag m">Scaduto</span>',o:`<span class="tag">Entro il ${fmtD(expOf(p))}</span>`})[pState(p)];
 const prizeMail=(c,p)=>`<div class="mail"><div class="mh">A: ${esc(c.em||c.ph)} · ${c.em?'Email':'SMS'} · Oggetto: Il dono del gatto oracolo di Moov</div><div class="mb"><h3>Il tuo dono ti aspetta</h3>
   <p>Ciao ${esc(c.n.split(' ')[0])}, il gatto oracolo ti ha riservato: <b>${esc(p.t)}</b>.</p>
-  <p>Codice: <b>${esc(c.id.toUpperCase())}</b><br>Valido fino al <b>${fmtD(expOf(p))}</b>, alla tua prossima visita da Moov.</p>
+  <p>Codice: <b>${esc(p.code||'')}</b><br>Valido fino al <b>${fmtD(expOf(p))}</b>, alla tua prossima visita da Moov.</p>
   <p class="note">Mostra questo messaggio al cameriere. Il dono non è convertibile in denaro.</p></div></div>`;
+// ---------- invio email reale (EmailJS) ----------
+// Per una versione pubblicata si possono scrivere qui le tre chiavi di EmailJS.
+const EMAILJS={pk:'',sv:'',tp:''};
+const mailCfg=()=>EMAILJS.pk&&EMAILJS.sv&&EMAILJS.tp?EMAILJS:(db.mail&&db.mail.pk&&db.mail.sv&&db.mail.tp?db.mail:null);
+async function sendPrizeMail(c,p){
+  const m=mailCfg();if(!m||!c.em)return{st:'demo'};
+  try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({service_id:m.sv,template_id:m.tp,user_id:m.pk,template_params:{to_email:c.em,to_name:c.n.split(' ')[0],prize:p.t,code:p.code,expiry:fmtD(expOf(p)),fortune:p.f||'',restaurant:RNAME}})});
+    return r.ok?{st:'ok'}:{st:'err',m:r.status+' '+(await r.text()).slice(0,140)}}catch(e){return{st:'err',m:e.message}}
+}
+// ---------- stessa persona = stesso dono ----------
+const normC=v=>{v=String(v||'').trim().toLowerCase();if(v.includes('@'))return v;let d=v.replace(/\D/g,'');if(d.startsWith('0039'))d=d.slice(4);else if(d.startsWith('39')&&d.length>10)d=d.slice(2);return d};
+const byContact=v=>{const n=normC(v);return n?db.cs.find(c=>normC(c.em)===n||normC(c.ph)===n):null};
+const activePrize=c=>{const ps=(c.prizes||[]).slice().reverse();return ps.find(p=>pState(p)==='o')||ps.find(p=>ago(p.d)<db.oracle.wait)||null};
 let cstate={step:1,id:null};
 const RNAME='Moov';
 function viewCustomer(){
@@ -363,11 +389,14 @@ function viewCustomer(){
     </form>`;
   }else{
     const s=stamps(c)||(c.v.length?STAMPS:0);
-    const lp=c.prizes&&c.prizes.length?c.prizes[c.prizes.length-1]:null;const pz=lp?lp.t:db.reward;
-    ph=`<div class="ph-h"><h2>Ciao ${esc(c.n.split(' ')[0])}!</h2><p>Il tuo dono è pronto. Mostra questa schermata al cameriere.</p></div>
+    const lp=cstate.pz?c.prizes.find(p=>p.code===cstate.pz):(c.prizes&&c.prizes.length?c.prizes[c.prizes.length-1]:null);const pz=lp?lp.t:db.reward;
+    const why=cstate.why,cfg=mailCfg()&&c.em;
+    ph=`<div class="ph-h"><h2>Ciao ${esc(c.n.split(' ')[0])}!</h2><p>${why==='done'?'Il gatto si ricorda di te.':'Il tuo dono è pronto. Mostra questa schermata al cameriere.'}</p></div>
     <div class="ph-b">
-      <div class="coupon" style="margin-top:16px"><span class="note">Il tuo dono di oggi</span><br><b>${esc(pz.toUpperCase())}</b><br><span class="note">Codice ${esc(c.id.toUpperCase())}${lp?` · Valido fino al ${fmtD(expOf(lp))}`:''}</span></div>
-      ${lp?`<p class="note" style="margin-top:12px">Ti abbiamo mandato questo messaggio:</p>${prizeMail(c,lp)}`:''}
+      ${why==='same'?`<p class="banner">Il gatto ti riconosce: avevi già un dono in attesa. Il dono e il codice restano gli stessi finché non lo riscatti.</p>`:''}
+      ${why==='done'?`<p class="banner">Hai già riscattato il tuo dono il ${fmtD(lp.rd.slice(0,10))}. Il gatto prepara un nuovo dono dal ${fmtD(addD(lp.d,db.oracle.wait))}.</p>`:''}
+      <div class="coupon" style="margin-top:16px"><span class="note">${why==='done'?'Dono già riscattato':why==='same'?'Il tuo dono':'Il tuo dono di oggi'}</span><br><b>${esc(pz.toUpperCase())}</b>${lp?`<br><span class="code">${esc(lp.code)}</span><br><span class="note">${why==='done'?'Riscattato':'Valido fino al '+fmtD(expOf(lp))}</span>`:''}</div>
+      ${lp&&why!=='done'?`<p class="note" style="margin-top:12px" id="ms">${cfg?`Sto inviando il buono a ${esc(c.em)}...`:'Ti abbiamo mandato questo messaggio (in questa demo è una simulazione):'}</p>${cfg?'':prizeMail(c,lp)}`:''}
       <h3 style="margin-top:18px">La tua tessera: ${s} ${s===1?"timbro":"timbri"} su ${STAMPS}</h3>
       <div class="stamps">${Array.from({length:STAMPS},(_,i)=>`<span class="${i<s?'f':''}">${i<s?'✓':i+1}</span>`).join('')}</div>
       <p class="note">Al decimo timbro: una cena omaggio per una persona.${on?' Alla prossima visita il gatto ha un nuovo auspicio per te.':''}</p>
@@ -417,18 +446,29 @@ function viewCustomer(){
   }else if(st==='gift'){
     document.getElementById('gf').onsubmit=e=>{e.preventDefault();
       const p=document.getElementById('fp').value.trim();if(!p)return;
-      const id=create(fo.n,p,fo.bd,{t:fo.prize,d:iso(today),x:addD(iso(today),db.oracle.days),r:false,f:fo.f,k:fo.tier[0],kt:fo.tier[1],z:fo.z});
-      cstate={step:2,id};viewCustomer();toast('Cliente registrato: ora è nel pannello')};
+      const ex=byContact(p),ap=ex&&activePrize(ex);
+      if(ap){cstate={step:2,id:ex.id,pz:ap.code,why:ap.r?'done':'same'};viewCustomer();if(!ap.r)mailOut(ex,ap);toast('Stessa persona: stesso dono e stesso codice');return}
+      const pr={t:fo.prize,d:iso(today),x:addD(iso(today),db.oracle.days),r:false,f:fo.f,k:fo.tier[0],kt:fo.tier[1],z:fo.z,code:newCode()};
+      let id;
+      if(ex){ex.prizes.push(pr);ex.mk=ex.mk||document.getElementById('fm').checked;ex.pr=ex.pr||document.getElementById('fr').checked;if(!ex.v.some(v=>v.d===iso(today)))ex.v.push({d:iso(today),s:0});save();id=ex.id}
+      else id=create(fo.n,p,fo.bd,pr);
+      cstate={step:2,id,pz:pr.code};viewCustomer();mailOut(db.cs.find(x=>x.id===id),pr);toast(ex?'Cliente già noto: nuovo dono aggiunto alla sua scheda':'Cliente registrato: ora è nel pannello')};
   }else document.getElementById('again').onclick=()=>{cstate={step:1,id:null};viewCustomer()};
+}
+async function mailOut(c,p){
+  if(!mailCfg()||!c.em)return;
+  const r=await sendPrizeMail(c,p);const el=document.getElementById('ms');
+  c.mails.push({t:'Il dono del gatto',d:iso(today),ret:false,real:r.st==='ok'});save();
+  if(el)el.textContent=r.st==='ok'?`Fatto: il buono è nella tua casella ${c.em}. Controlla anche lo spam.`:`Email non partita (${r.m}). Il codice qui sopra vale comunque.`;
 }
 const CONS=`<label class="chk"><input type="checkbox" id="fm"><span>Voglio ricevere offerte e novità da ${RNAME} via email o SMS</span></label>
       <label class="chk"><input type="checkbox" id="fr"><span>Accetto che ${RNAME} usi le mie visite per propormi offerte su misura</span></label>
       <p class="note">I consensi sono facoltativi: il dono e la tessera timbri valgono comunque. <a href="#" id="inf">Informativa privacy</a></p>
       <p class="note" id="infx" hidden>Titolare: ${RNAME}. Dati usati per il dono, la tessera fedeltà e il gioco e, solo con consenso, per offerte (conservati 24 mesi) e analisi delle visite (12 mesi). Puoi chiedere copia o cancellazione in ogni momento.</p>`;
 
-const NAV=[['panoramica','Panoramica'],['clienti','Clienti'],['segmenti','Segmenti'],['automazioni','Email automatiche'],['fedelta','Fedeltà'],['oracolo','Gatto oracolo']];
+const NAV=[['panoramica','Panoramica'],['staff','Verifica codici'],['clienti','Clienti'],['segmenti','Segmenti'],['automazioni','Email automatiche'],['fedelta','Fedeltà'],['oracolo','Gatto oracolo']];
 function shell(active,inner){
-  sw('p');
+  sw(active==='staff'?'s':'p');
   app.innerHTML=`<div class="dash"><nav class="side" aria-label="Pannello"><img class="plogo" src="moov-logo.webp" alt="Moov Restaurant">${NAV.map(([k,l])=>`<a href="#${k}" class="${k===active?'on':''}">${l}</a>`).join('')}</nav><section>${inner}</section></div>`;
 }
 
@@ -527,7 +567,7 @@ function viewCard(id){
     const m=c.mails[c.mails.length-1];if(m&&ago(m.d)<=30)m.ret=true;
     save();viewCard(id);toast(stamps(c)===0?'Visita registrata: tessera completa, cena omaggio!':'Visita registrata e timbro aggiunto');
   };
-  app.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{c.prizes[Number(b.dataset.rd)].r=true;save();viewCard(id);toast('Premio segnato come riscattato')});
+  app.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{redeem(c,c.prizes[Number(b.dataset.rd)],false);save();viewCard(id);toast('Premio segnato come riscattato')});
   document.getElementById('del').onclick=()=>{document.getElementById('delc').hidden=false};
   document.getElementById('del2').onclick=()=>{db.cs=db.cs.filter(x=>x.id!==id);save();location.hash='clienti';toast('Dati del cliente cancellati')};
 }
@@ -544,6 +584,8 @@ const AUTOS=[
   sub:'Grazie di essere passato da Moov!',body:n=>`Ciao ${n}, grazie per la visita di ieri. Sulla tua tessera c'è già il primo timbro: al decimo la cena è offerta da noi.`},
  {k:'miss',n:'Ci manchi',w:'45 giorni senza visite',seg:SEGS[2].f,
   sub:'Ci manchi! Un regalo per il tuo ritorno',body:n=>`Ciao ${n}, è da un po' che non ci vediamo. Torna entro 14 giorni e ricevi un piatto di gyoza in omaggio, basta mostrare questa email.`},
+ {k:'remind',n:'Il tuo dono sta per scadere',w:'48 ore prima della scadenza, solo a chi non l\'ha ancora riscattato',seg:c=>c.prizes.some(p=>pState(p)==='o'&&ago(expOf(p))>=-2),
+  sub:'Il dono del gatto scade tra 2 giorni',body:n=>`Ciao ${n}, il gatto oracolo ti ricorda che il tuo dono scade tra 2 giorni. Passa da Moov e mostra il codice al cameriere.`},
  {k:'bday',n:'Buon compleanno',w:'Il mese del compleanno',seg:SEGS[4].f,
   sub:'Buon compleanno da Moov',body:n=>`Tanti auguri ${n}! Per festeggiare, questo mese il dolce è offerto da noi per tutto il tavolo.`}
 ];
@@ -558,7 +600,22 @@ function viewAutos(){
           <div class="stat"><div><b>${ok.length}</b><span>la ricevono oggi</span></div><div><b>${tgt.length-ok.length}</b><span>esclusi, senza consenso</span></div><div><b>${sent.length?Math.round(ret.length/sent.length*100)+'%':'–'}</b><span>tornati dopo l'invio</span></div></div>
           <button class="sec" data-send="${a.k}" ${db.auto[a.k]?'':'disabled'}>Simula l'invio di oggi</button></div>
         <div class="mail"><div class="mh">Oggetto: ${esc(a.sub)}</div><div class="mb"><h3>Moov</h3><p>${esc(a.body('Giulia'))}</p><p class="note">Non vuoi più ricevere offerte? Disiscriviti con un clic.</p></div></div>
-      </div>`}).join('')}`);
+      </div>`}).join('')}
+    <div class="panel"><h3>Invio reale del buono via email</h3>
+      <p class="note">Quando il cliente lascia l'email, il buono del gatto parte davvero dalla casella del ristorante (servizio EmailJS, gratis fino a 200 email al mese). Incolla qui le tre chiavi di EmailJS. ${mailCfg()?'<b>Stato: attivo.</b>':'Stato: spento, le email sono simulate.'}</p>
+      <div class="row"><div><label for="mpk">Public Key</label><input id="mpk" value="${esc(db.mail.pk)}" autocomplete="off" spellcheck="false"></div>
+      <div><label for="msv">Service ID</label><input id="msv" value="${esc(db.mail.sv)}" autocomplete="off" spellcheck="false" placeholder="service_..."></div>
+      <div><label for="mtp">Template ID</label><input id="mtp" value="${esc(db.mail.tp)}" autocomplete="off" spellcheck="false" placeholder="template_..."></div></div>
+      <div class="row" style="margin-top:12px"><div><label for="mto">Prova: manda un buono di esempio a</label><input id="mto" type="email" placeholder="tua email"></div>
+      <div style="flex:0 0 auto"><button class="sec" id="mtest">Manda prova</button></div><div style="flex:0 0 auto"><button id="msave">Salva chiavi</button></div></div>
+      <p class="note" id="mres"></p>
+    </div>`);
+  document.getElementById('msave').onclick=()=>{db.mail={pk:document.getElementById('mpk').value.trim(),sv:document.getElementById('msv').value.trim(),tp:document.getElementById('mtp').value.trim()};save();viewAutos();toast(mailCfg()?'Invio reale attivo':'Chiavi tolte: email simulate')};
+  document.getElementById('mtest').onclick=async()=>{const to=document.getElementById('mto').value.trim(),out=document.getElementById('mres');
+    db.mail={pk:document.getElementById('mpk').value.trim(),sv:document.getElementById('msv').value.trim(),tp:document.getElementById('mtp').value.trim()};save();
+    if(!mailCfg()){out.textContent='Mancano una o più chiavi.';return}if(!to.includes('@')){out.textContent='Scrivi un indirizzo email per la prova.';return}
+    out.textContent='Invio in corso...';const r=await sendPrizeMail({n:'Giulia Prova',em:to},{t:'Un dolce in omaggio',d:iso(today),x:addD(iso(today),db.oracle.days),code:'MOOV-PROVA',f:'Una sorpresa dolce ti aspetta, forse proprio prima del conto.'});
+    out.textContent=r.st==='ok'?'Inviata! Controlla la casella (anche lo spam).':'Non partita: '+r.m};
   app.querySelectorAll('input[data-k]').forEach(i=>i.onchange=()=>{db.auto[i.dataset.k]=i.checked;save();viewAutos();toast(i.checked?'Automazione attivata':'Automazione in pausa')});
   app.querySelectorAll('button[data-send]').forEach(b=>b.onclick=()=>{
     const a=AUTOS.find(x=>x.k===b.dataset.send);const ok=db.cs.filter(c=>a.seg(c)&&c.mk&&!c.mails.some(m=>m.t===a.n&&ago(m.d)<30));
@@ -616,9 +673,10 @@ function viewOracle(){
     </div>
     <div class="panel auto"><div><h3>Scadenza del dono</h3>
       <p class="note">Quanti giorni ha il cliente per riscuotere il dono. Una scadenza breve spinge a tornare presto.</p>
-      <div class="row"><div><label for="odays">Giorni per riscuotere</label><input id="odays" type="number" min="1" max="365" value="${o.days}"></div><div style="flex:0 0 auto"><button id="dsave">Salva</button></div></div>
+      <div class="row"><div><label for="odays">Giorni per riscuotere</label><input id="odays" type="number" min="1" max="365" value="${o.days}"></div><div><label for="owait">Giorni di attesa tra un dono e l'altro</label><input id="owait" type="number" min="0" max="365" value="${o.wait}"></div><div style="flex:0 0 auto"><button id="dsave">Salva</button></div></div>
+      <p class="note">Regola anti-furbetti: la stessa persona (stessa email o cellulare) che rigioca riceve un nuovo auspicio, ma lo stesso dono con lo stesso codice finché non lo riscatta, e comunque per i giorni di attesa.</p>
       <p class="note" style="margin-top:10px">Vale per i doni nuovi. A destra il messaggio che riceve il cliente.</p></div>
-      ${prizeMail({n:'Giulia Rossi',em:'giulia@esempio.it',id:'cmxdemo1'},{t:o.prizes[0]?o.prizes[0].n:db.reward,d:iso(today),x:addD(iso(today),o.days)})}
+      ${prizeMail({n:'Giulia Rossi',em:'giulia@esempio.it',id:'cmxdemo1'},{t:o.prizes[0]?o.prizes[0].n:db.reward,d:iso(today),x:addD(iso(today),o.days),code:'MOOV-7K3P'})}
     </div>
     <div class="panel"><h3>Ultime giocate</h3>
       <div class="scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Data</th><th>Esito</th><th>Premio</th><th>Stato</th></tr></thead><tbody>
@@ -626,14 +684,66 @@ function viewOracle(){
       </tbody></table></div></div>`);
   document.getElementById('oon').onchange=e=>{o.on=e.target.checked;save();toast(o.on?'Gioco attivato':'Gioco disattivato: la pagina del QR dà il regalo fisso')};
   const read=()=>o.prizes.map((p,i)=>({n:document.getElementById('pn'+i).value.trim(),p:Math.max(0,Number(document.getElementById('pp'+i).value)||0)}));
-  document.getElementById('dsave').onclick=()=>{const v=Math.round(Number(document.getElementById('odays').value));if(v>=1){o.days=v;save();viewOracle();toast('Scadenza aggiornata: '+v+' giorni')}};
+  document.getElementById('dsave').onclick=()=>{const v=Math.round(Number(document.getElementById('odays').value)),w=Math.max(0,Math.round(Number(document.getElementById('owait').value)||0));if(v>=1){o.days=v;o.wait=w;save();viewOracle();toast(`Salvato: ${v} giorni per riscuotere, ${w} di attesa`)}};
   document.getElementById('psave').onclick=()=>{o.prizes=read().filter(p=>p.n);save();viewOracle();toast('Premi salvati')};
   document.getElementById('padd').onclick=()=>{o.prizes=read();o.prizes.push({n:'Nuovo premio',p:0});viewOracle()};
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{o.prizes=read();o.prizes.splice(Number(b.dataset.rm),1);viewOracle()});
   app.querySelectorAll('tr.cl').forEach(tr=>{const go=()=>location.hash='cliente-'+tr.dataset.id;tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
 }
 
+// ---------- staff: verifica e riscatto ----------
+function redeem(c,p,visit){
+  p.r=true;const n=new Date();p.rd=`${iso(n)}T${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+  if(visit&&!c.v.some(v=>v.d===iso(today)))c.v.push({d:iso(today),s:0});
+  const m=c.mails[c.mails.length-1];if(m&&ago(m.d)<=30)m.ret=true;
+}
+const hhmm=s=>s&&s.length>10?s.slice(11,16):'';
+let sq='',sres=null;
+function viewStaff(){
+  const all=db.cs.flatMap(c=>c.prizes.map(p=>({c,p})));
+  const todayR=all.filter(x=>x.p.r&&x.p.rd&&x.p.rd.slice(0,10)===iso(today)).sort((a,b)=>b.p.rd.localeCompare(a.p.rd));
+  let res='';
+  if(sres){
+    if(!sres.length)res=`<div class="vres bad"><b>Nessun dono trovato</b><p>Controlla le lettere del codice, oppure cerca per nome, cellulare o email.</p></div>`;
+    else res=sres.slice(0,5).map(({c,p})=>{const st=pState(p);
+      return`<div class="vres ${st==='o'?'ok':st==='r'?'bad':'old'}">
+        <span class="vst">${st==='o'?'VALIDO':st==='r'?'GIÀ RISCATTATO':'SCADUTO'}</span>
+        <b class="vpz">${esc(p.t)}</b>
+        <p>${esc(c.n)} · codice <b>${esc(p.code)}</b><br>${st==='o'?`Valido fino al ${fmtD(expOf(p))}`:st==='r'?`Riscattato il ${fmtD(p.rd.slice(0,10))}${hhmm(p.rd)?' alle '+hhmm(p.rd):''}: non darlo di nuovo`:`Scaduto il ${fmtD(expOf(p))}`}</p>
+        ${st==='o'?`<label class="chk"><input type="checkbox" id="sv-${esc(p.code)}" checked><span>Aggiungi anche il timbro della visita di oggi</span></label>
+        <button class="acc big" data-rc="${esc(p.code)}">Riscatta adesso</button>`:''}
+      </div>`}).join('');
+  }
+  shell('staff',`
+    <h2>Verifica un codice</h2>
+    <p>Il cliente mostra il buono (sul telefono o nell'email). Il cameriere scrive il codice, controlla che sia valido e lo riscatta: da quel momento non si può usare una seconda volta.</p>
+    <form class="row" id="sf" style="margin:14px 0">
+      <div><label for="sc">Codice, nome, cellulare o email</label><input id="sc" value="${esc(sq)}" placeholder="Es. MOOV-7K3P" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <div style="flex:0 0 auto"><button type="submit">Verifica</button></div>
+    </form>
+    <div id="sr">${res}</div>
+    <div class="kpis">
+      <div class="kpi hi"><b>${todayR.length}</b><span>Doni riscattati oggi</span></div>
+      <div class="kpi"><b>${all.filter(x=>pState(x.p)==='o').length}</b><span>Doni ancora da riscattare</span></div>
+      <div class="kpi"><b>${all.filter(x=>pState(x.p)==='o'&&ago(expOf(x.p))>=-2).length}</b><span>In scadenza entro 2 giorni</span></div>
+      <div class="kpi"><b>${all.length?Math.round(all.filter(x=>x.p.r).length/all.length*100):0}%</b><span>Doni riscattati sul totale</span></div>
+    </div>
+    <div class="panel"><h3>Riscattati oggi</h3>
+      <div class="tl">${todayR.length?todayR.map(({c,p})=>`<div><span>${hhmm(p.rd)} · <a href="#cliente-${esc(c.id)}">${esc(c.n)}</a> · ${esc(p.t)}</span><span class="note">${esc(p.code)}</span></div>`).join(''):'<p class="note">Ancora nessuno. Prova: gioca dalla vista cliente, poi scrivi qui il codice.</p>'}</div>
+    </div>`);
+  const sc=document.getElementById('sc');if(!sres)sc.focus();
+  document.getElementById('sf').onsubmit=e=>{e.preventDefault();sq=sc.value.trim();if(!sq){sres=null;viewStaff();return}
+    const k=sq.toUpperCase().replace(/\s/g,''),code=k.startsWith('MOOV')?k.replace(/^MOOV-?/,'MOOV-'):'MOOV-'+k;
+    let r=all.filter(x=>x.p.code===code);
+    if(!r.length&&sq.length>=3){const n=normC(sq),t=sq.toLowerCase();r=all.filter(x=>x.c.n.toLowerCase().includes(t)||(n&&(normC(x.c.em)===n||normC(x.c.ph)===n)))
+      .sort((a,b)=>({o:0,r:1,x:2})[pState(a.p)]-({o:0,r:1,x:2})[pState(b.p)]||b.p.d.localeCompare(a.p.d))}
+    sres=r;viewStaff()};
+  app.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const x=all.find(y=>y.p.code===b.dataset.rc);if(!x||pState(x.p)!=='o')return;
+    const v=document.getElementById('sv-'+x.p.code);redeem(x.c,x.p,v&&v.checked);save();sres=[x];viewStaff();toast(`Riscattato: ${x.p.t} per ${x.c.n.split(' ')[0]}`)});
+}
+
 function route(){
+  {const mn=document.getElementById('mailnote');if(mn)mn.hidden=!!mailCfg()}
   const h=location.hash.slice(1)||'cliente';
   if(h==='cliente')viewCustomer();
   else if(h==='panoramica')viewOverview();
@@ -644,10 +754,11 @@ function route(){
   else if(h==='automazioni')viewAutos();
   else if(h==='fedelta')viewLoyalty();
   else if(h==='oracolo')viewOracle();
+  else if(h==='staff')viewStaff();
   else viewCustomer();
   window.scrollTo(0,0);
 }
-document.getElementById('reset').onclick=e=>{e.preventDefault();try{localStorage.removeItem(KEY)}catch(x){}db=makeData();cstate={step:1,id:null};route();toast('Demo reimpostata')};
+document.getElementById('reset').onclick=e=>{e.preventDefault();try{localStorage.removeItem(KEY)}catch(x){}db=makeData();fix();cstate={step:1,id:null};route();toast('Demo reimpostata')};
 addEventListener('hashchange',route);
 route();
 }
